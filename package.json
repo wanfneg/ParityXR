@@ -29,6 +29,11 @@
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
     "mcp": "node knowledge/mcp-server.mjs",
     "test:mcp": "node scripts/test-mcp-stdio.mjs",
-    "test:mcp:http": "node scripts/test-mcp-http.mjs"
+    "test:mcp:http": "node scripts/test-mcp-http.mjs",
+    "test:mcp:sdk": "node scripts/test-mcp-sdk.mjs",
+    "test:mcp:sdk:http": "node scripts/test-mcp-sdk-http.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }

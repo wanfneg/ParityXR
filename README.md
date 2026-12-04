@@ -55,6 +55,8 @@ node scripts/verify-knowledge.mjs
 - registry metadata: `server.json`
 - standard client configs: `docs/mcp-clients.md`
 - smoke test: `scripts/test-mcp-stdio.mjs`
+- official MCP SDK conformance: `npm run test:mcp:sdk` (stdio) and `npm run test:mcp:sdk:http` (Streamable HTTP)
+- SDK pin: `@modelcontextprotocol/sdk@1.32.2`; it implements MCP 2025-11-25, while the server also supports 2026-07-28
 
 The repository is still private and the npm package is not published; the configs are ready for later release.
 

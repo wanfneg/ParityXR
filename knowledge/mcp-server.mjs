@@ -7,7 +7,7 @@ import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
 const SERVER_NAME = "parityxr-knowledge";
 const SERVER_VERSION = "0.1.0";
-const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-06-18", "2025-03-26", "2024-11-05"];
+const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 function resolveIndexPath() {
   const eq = process.argv.find((a) => a.startsWith("--index="));
   if (eq) return path.resolve(eq.slice("--index=".length));

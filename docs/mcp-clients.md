@@ -98,11 +98,14 @@ node knowledge/build-index.mjs
 
 ## 远程 Streamable HTTP（自托管）
 
-构建并启动：
+Windows 原生启动（推荐）：
 
-```bash
-docker compose up -d --build
+```powershell
+$env:PARITYXR_AUTH_TOKEN = "change-me"
+npm run start:mcp:http
 ```
+
+Docker 是可选路径（Linux/CI），不是 Windows 的必需项。
 
 服务地址：
 

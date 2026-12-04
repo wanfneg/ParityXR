@@ -13,11 +13,11 @@ Thin MCP gateway + local VR documentation knowledge base for DSH.
 | Source | Docs |
 |---|---:|
 | Meta Horizon OS | 2,209 |
-| PICO developer docs | 289 |
+| PICO developer docs | 397 |
 | Khronos OpenXR chapters + man pages + notes | 2,500 |
 | Android platform docs | 4 |
 | GitHub official repos | 851 entries (155 repos; 87 content / 68 link-only) |
-| Index total | 5,854 |
+| Index total | 5,962 |
 
 ## Quick start
 
@@ -63,12 +63,16 @@ The repository is still private and the npm package is not published; the config
 
 ## Self-hosted HTTP MCP
 
-```bash
-docker compose up -d --build
-npm run test:mcp:http
+Windows native path (recommended):
+
+```powershell
+$env:PARITYXR_AUTH_TOKEN = "change-me"
+npm run start:mcp:http
 ```
 
-Endpoint: `http://127.0.0.1:8093/mcp`. The container reads the local index through `./knowledge:/data`; corpus and index are not baked into the image. Docker was not available on the current build host, so this path is packaged but not yet Docker-run-verified.
+Endpoint: `http://127.0.0.1:8093/mcp`. This is a plain Node process; no Docker/WSL required.
+
+Docker files are kept only as an optional Linux/CI packaging path. They are not part of Windows acceptance and are not required to run the service.
 
 ## Notes
 

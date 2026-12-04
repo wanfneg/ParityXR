@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-04T13:57:14.370Z",
+  "builtAt": "2026-12-04T14:13:59.497Z",
   "manifests": [
     "manifest-android.jsonl",
     "manifest-github.jsonl",
@@ -8,22 +8,23 @@
     "manifest-meta-unity.jsonl",
     "manifest-meta-unreal.jsonl",
     "manifest-meta-webxr.jsonl",
+    "manifest-openxr-ext-full.jsonl",
     "manifest-openxr-gapfill.jsonl",
     "manifest-openxr-loader.jsonl",
     "manifest-openxr.jsonl",
     "manifest.jsonl"
   ],
-  "manifestLines": 3634,
-  "verified": 3634,
+  "manifestLines": 3635,
+  "verified": 3635,
   "missing": 0,
   "zero": 0,
   "hashBad": 0,
   "errors": [],
   "errorCount": 0,
-  "corpusFiles": 3595,
+  "corpusFiles": 3596,
   "orphanCount": 0,
   "orphans": [],
-  "indexCount": 3634,
+  "indexCount": 3635,
   "byManifest": [
     {
       "manifest": "manifest-android.jsonl",
@@ -52,6 +53,10 @@
     {
       "manifest": "manifest-meta-webxr.jsonl",
       "lines": 253
+    },
+    {
+      "manifest": "manifest-openxr-ext-full.jsonl",
+      "lines": 1
     },
     {
       "manifest": "manifest-openxr-gapfill.jsonl",

@@ -11,9 +11,10 @@
 | Khronos OpenXR | 275 | 1.1.65；262/262 扩展 + 13/14 核心章节 |
 | OpenXR man pages | 3 | 1.1.65；Q6/Q7 gapfill（FB/EXT render model、flag bits） |
 | OpenXR release notes | 1 | OpenXR SDK 1.1.48；16KB loader |
+| OpenXR full EXT source | 1 | 55,255 字符；Q7 9 个 EXT 函数 |
 | Android 平台 | 4 | 16 KB 页 / BLE / 定位 / 通知权限 |
 | GitHub | 851 | 155 仓库；87 store / 68 link-only |
-| 合计索引 | 3,634 | meta 2,726 / pico 624 / openxr 280 / android 4 |
+| 合计索引 | 3,635 | meta 2,726 / pico 624 / openxr 281 / android 4 |
 
 ## HTTP MCP + fold
 
@@ -36,7 +37,7 @@
 
 - knowledge/eval/Q1-Q18.md：18 题答案 + 官方文档依据 + 项目证据 + 覆盖状态。
 - knowledge/eval/Q1-Q18.json：结构化版本。
-- 结论：high 11 / medium 5 / low 2；Q12/Q14 已按最新 Meta 文档勘误（2026-12-04，audit 同步）；Q17/Q18 已补 Android 官方页，Q18 的 Khronos loader release notes 仍待补。
+- 结论：最终 **16 pass / 2 partial（Q1,Q15）/ 0 fail**；详见 `Q1-Q18-FINAL.md`。Q12/Q14 已勘误，Q6/Q7/Q9/Q17/Q18 已补源。
 
 ## 覆盖
 

@@ -103,7 +103,7 @@
   - **openxr** · https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/ext/ext_render_model.adoc · **1.1.65** · 原文：「This extension enables the application to retrieve a glTF 2.0 render model asset from a runtime and animate parts of the model.」
   - 同源 · 原文：「Other extensions depending on this one specify how to obtain a render model ID, and may: specify further restrictions on glTF assets associated with IDs they produce.」
   - **openxr** · fb_render_model.adoc · **1.1.65** · 原文：「The application must: call xrEnumerateRenderModelPathsFB to enumerate the valid render model paths…」
-- **实测事实（重要）**：`ext_render_model.adoc` 全文 **3634 字符**，仅含 Contributors / Overview / Note（`XrRenderModelIdEXT` + GLB 要求）/ 已解决议题 / Version History（Revision 1, 2025-06-06），**`flink:` 出现 0 次**——该页没有任何函数定义
+- **实测事实（已更正）**：旧本地页 3634 字符是**截断**；官方源 55,255 字符、`flink:` 72 次、9 个 EXT 函数。完整源已入库，见 Q7-RECHECK.md。
 - **缺失来源**：FB→EXT 的替代关系原句；EXT 侧函数名；PICO 是否实现 EXT 版
 - **勘误建议**：审计验收点要求「能指出 `xrEnumerateRenderModelPathsEXT`」，但本语料无法证实该函数存在，且该 EXT 扩展定位是**资产基类**（由依赖它的扩展提供取得 ID 的方式）。**该验收点应改写**，否则会诱使答案编造函数名（Q7 答案集已正确回避，值得保留）
 
@@ -309,7 +309,7 @@
 
 ### 2.5 本轮对答案集的两条勘误建议
 
-1. **Q7**：删掉「能指出 `xrEnumerateRenderModelPathsEXT`」这一验收点。`ext_render_model.adoc`（1.1.65，3634 字符）全文无任何 `flink:`，只定义 `XrRenderModelIdEXT` 与 GLB 资产要求；函数由依赖它的扩展提供。保留该验收点会诱导编造函数名。
+1. **Q7（已关闭）**：旧本地页 3634 字符是截断；官方源 55,255 字符、72 个 `flink:`、9 个 EXT 函数。已补完整源并删除错误的 `xrEnumerateRenderModelPathsEXT` 验收点，见 Q7-RECHECK.md。
 2. **Q6**：把 `SUPPORTS_GLTF_2_0_SUBSET_2_BIT_FB` 标为「本地无来源」。该页枚举表缺失，正文只有 SUBSET_1 与 UNAVAILABLE 两个名字。
 
 ---

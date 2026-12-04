@@ -20,8 +20,8 @@ const searchSchema = { type: "object", properties: searchProps, required: ["quer
 const tools = [
   {
     name: "docs_search",
-    description: "Search the local VR corpus (Meta + PICO + OpenXR). Returns title, namespace, version, URL and a snippet. Call docs_fetch for exact wording; cite the returned URL/version.",
-    inputSchema: { type: "object", properties: Object.assign({ namespace: { type: "string", enum: ["meta", "pico", "openxr"] } }, searchProps), required: ["query"] },
+    description: "Search the local VR corpus (Meta + PICO + OpenXR + Android). Returns title, namespace, version, URL and a snippet. Call docs_fetch for exact wording; cite the returned URL/version.",
+    inputSchema: { type: "object", properties: Object.assign({ namespace: { type: "string", enum: ["meta", "pico", "openxr", "android"] } }, searchProps), required: ["query"] },
   },
   {
     name: "meta_docs_search",

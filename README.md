@@ -20,15 +20,47 @@ Thin MCP gateway + local VR documentation knowledge base for DSH.
 
 ## Quick start
 
-    node scripts/start-knowledge.mjs
-    node scripts/verify-knowledge.mjs
+DSH desktop profile already points at the stdio server; open a new chat and expect:
 
-Then merge dsh/cordis.patch.yml into your DSH profile and restart DSH.
-Expect mcp__parityxr-gateway__vr__* tools.
+```text
+mcp__parityxr-knowledge__docs_search
+mcp__parityxr-knowledge__docs_fetch
+mcp__parityxr-knowledge__docs_stats
+```
+
+Other MCP clients can launch it directly:
+
+```bash
+node knowledge/mcp-server.mjs
+```
+
+Client configs: `docs/mcp-clients.md`.  
+Conformance smoke test:
+
+```bash
+npm run test:mcp
+```
+
+Optional HTTP/fold path:
+
+```bash
+node scripts/start-knowledge.mjs
+node scripts/verify-knowledge.mjs
+```
+
+## Standard MCP packaging
+
+- stdio entry: `knowledge/mcp-server.mjs`
+- package bin: `parityxr-mcp`
+- registry metadata: `server.json`
+- standard client configs: `docs/mcp-clients.md`
+- smoke test: `scripts/test-mcp-stdio.mjs`
+
+The repository is still private and the npm package is not published; the configs are ready for later release.
 
 ## Notes
 
-- Meta/PICO shims are optional. Gateway health is degraded when they are down; vr__* tools still work.
+- Meta/PICO shims are optional. Gateway health is degraded when they are down; the direct stdio knowledge server does not depend on them.
 - fold-stdio currently has no working Windows build, so the full Meta/PICO shim path is unavailable; the knowledge upstream does not depend on it.
 - Corpus, coverage, license and evaluation records live in knowledge/.
-- Integrity audit: node knowledge/audit-integrity.mjs (expect 3,626 verified, 0 errors, 0 orphans).
+- Integrity audit: node knowledge/audit-integrity.mjs (expect 3,633 verified, 0 errors, 0 orphans).

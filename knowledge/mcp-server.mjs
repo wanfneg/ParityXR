@@ -5,7 +5,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
-const INDEX = path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
+const SERVER_NAME = "parityxr-knowledge";
+const SERVER_VERSION = "0.1.0";
+const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-06-18", "2025-03-26", "2024-11-05"];
+function resolveIndexPath() {
+  const eq = process.argv.find((a) => a.startsWith("--index="));
+  if (eq) return path.resolve(eq.slice("--index=".length));
+  const at = process.argv.indexOf("--index");
+  if (at >= 0 && process.argv[at + 1]) return path.resolve(process.argv[at + 1]);
+  if (process.env.PARITYXR_INDEX) return path.resolve(process.env.PARITYXR_INDEX);
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
+}
+const INDEX = resolveIndexPath();
 let db;
 try { db = openIndex(INDEX); }
 catch (error) { console.error("knowledge MCP: " + error.message); process.exit(1); }
@@ -85,18 +96,21 @@ function handle(message) {
   const id = message.id;
   const method = message.method;
   if (method === "initialize") {
+    const requested = message.params && message.params.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0];
     send({
       jsonrpc: "2.0",
       id: id,
       result: {
-        protocolVersion: (message.params && message.params.protocolVersion) || "2025-06-18",
+        protocolVersion,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "parityxr-knowledge", version: "0.1.0" },
+        serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
+        instructions: "Search the local ParityXR VR documentation corpus. Use docs_search first, then docs_fetch for exact wording; cite namespace, URL and version.",
       },
     });
     return;
   }
-  if (method === "notifications/initialized") return;
+  if (method === "notifications/initialized" || method === "notifications/cancelled") return;
   if (method === "ping") { send({ jsonrpc: "2.0", id: id, result: {} }); return; }
   if (method === "tools/list") { send({ jsonrpc: "2.0", id: id, result: { tools: tools } }); return; }
   if (method === "tools/call") {
@@ -118,7 +132,10 @@ const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity 
 rl.on("line", (line) => {
   if (!line.trim()) return;
   let message;
-  try { message = JSON.parse(line); } catch (error) { return; }
+  try { message = JSON.parse(line); } catch (error) {
+    send({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+    return;
+  }
   handle(message);
 });
 rl.on("close", () => { try { db.close(); } catch (error) { /* already closed */ } });

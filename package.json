@@ -2,15 +2,32 @@
   "name": "parityxr",
   "version": "0.1.0",
   "private": true,
-  "description": "Thin MCP gateway federating Meta and PICO VR documentation upstreams for DSH",
+  "description": "Standard MCP service and local VR documentation knowledge base (Meta, PICO, OpenXR, Android)",
   "type": "module",
+  "bin": {
+    "parityxr-mcp": "knowledge/mcp-server.mjs"
+  },
+  "files": [
+    "knowledge/mcp-server.mjs",
+    "knowledge/lib.mjs",
+    "knowledge/catalog/",
+    "docs/mcp-clients.md",
+    "server.json",
+    "README.md"
+  ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wanfneg/ParityXR.git"
   },
   "scripts": {
     "start": "node scripts/start.mjs",
     "verify": "node scripts/verify.mjs",
     "start:knowledge": "node scripts/start-knowledge.mjs",
-    "verify:knowledge": "node scripts/verify-knowledge.mjs"
+    "verify:knowledge": "node scripts/verify-knowledge.mjs",
+    "mcp": "node knowledge/mcp-server.mjs",
+    "test:mcp": "node scripts/test-mcp-stdio.mjs"
   }
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.wanfneg/parityxr",
+  "description": "Local VR documentation MCP service for Meta, PICO, OpenXR and Android sources.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/wanfneg/ParityXR",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "parityxr",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

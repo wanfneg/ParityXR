@@ -1,6 +1,6 @@
 # 可分发链接目录
 
-`links.jsonl` 是 ParityXR 语料的公开链接目录，共 **3,633** 条。
+`links.jsonl` 是 ParityXR 语料的公开链接目录，共 **5,854** 条。
 
 它只包含 URL、标题和索引元数据，**不包含正文，也不包含本地文件路径**。因此可以随 GitHub 仓库分发，同时不改变上游文档的许可边界。
 
@@ -8,13 +8,13 @@
 
 | 维度 | 计数 |
 |---|---:|
-| 总条目 | 3,633 |
+| 总条目 | 5,854 |
 | meta | 2,726 |
 | pico | 624 |
-| openxr | 279 |
+| openxr | 2,500 |
 | android | 4 |
 
-来源侧：GitHub 851、Meta 2,209、PICO 289、Khronos 278、Android 4、Godot 1、WebSpatial 1。
+来源侧：GitHub 851、Meta 2,209、PICO 289、Khronos 2,499、Android 4、Godot 1、WebSpatial 1。
 
 ## 字段
 

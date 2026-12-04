@@ -1,8 +1,8 @@
 {
-  "builtAt": "2026-12-04T14:13:25.404Z",
+  "builtAt": "2026-12-04T14:31:25.223Z",
   "openxr": {
     "expected": 276,
-    "present": 280,
+    "present": 2499,
     "coreExpected": 14,
     "corePresent": 13,
     "extExpected": 262,
@@ -12,7 +12,7 @@
     ],
     "missingExtCount": 0,
     "missingExtSample": [],
-    "coverage": 101.4
+    "coverage": 905.4
   },
   "pico": {
     "present": 289,

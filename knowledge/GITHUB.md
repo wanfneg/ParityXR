@@ -28,6 +28,29 @@
 - 所有条目记录 repo、commit、LICENSE、URL，便于复核。
 - 覆盖报告单独列 GitHub：indexed / 155。
 
+## link-only 许可复核（2026-12-04）
+
+对 68 条 link-only 逐条核对后的结论：
+
+| 类别 | 数量 | 处置 |
+|---|---:|---|
+| 专有 / All rights reserved | 46 | 只链接，不存正文 |
+| 无 LICENSE | 16 | 只链接，不存正文 |
+| GPL / LGPL | 5 | 法律上可再分发，但按现行保守政策仍只链接 |
+| 待人工复核 | 1 | 只链接 |
+
+**可安全存正文：0 条。**
+
+高价值但仍 link-only 的元数据入口：
+
+- Pico-Developer/PICO-Unity-SDK
+- meta-quest/Meta-OpenXR-SDK
+- oculus-samples/Unreal-MRUtilityKitSample
+- oculus-samples/Unity-PassthroughCameraApiSamples
+- Pico-Developer/PICO-Unity-OpenXR-SDK
+
+这 5 个只补 topics/版本/许可 URL，不抓正文；需要厂商书面许可后才考虑存全文。
+
 ## 优先仓库（store 中的高价值项）
 
 - Meta: Unity-MRUtilityKitSample、Unity-PassthroughCameraApiSamples、Unity-SharedSpaces、Unreal-Phanto 等

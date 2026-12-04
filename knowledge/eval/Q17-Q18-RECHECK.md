@@ -3,7 +3,7 @@
 ## 环境
 
 - 当前会话直连工具：`mcp__parityxr-knowledge__*`
-- `docs_stats`：total 3,634（meta 2,726 / pico 624 / openxr 280 / android 4）
+- `docs_stats`：total 5,854（meta 2,726 / pico 624 / openxr 2,500 / android 4）
 - 方法：`docs_search` 定位 → `docs_fetch` 读原文；未用 shell、未改 corpus/index 之外的正文。
 - 本次新增：Khronos OpenXR SDK 1.1.48 release notes（`openxr:releases/OpenXR-SDK-1.1.48`）。
 

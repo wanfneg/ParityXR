@@ -9,12 +9,12 @@
 | Meta 文档站 | 2,209 | unity 822 / unreal 575 / native 416 / webxr 124 / spatial 129 / android 143 |
 | PICO 门户 | 289 | native 44 / unity 39 / unreal 57 / spatial 133 / pico-cli 16 |
 | Khronos OpenXR | 275 | 1.1.65；262/262 扩展 + 13/14 核心章节 |
-| OpenXR man pages | 3 | 1.1.65；Q6/Q7 gapfill（FB/EXT render model、flag bits） |
+| OpenXR man pages | 2,222 | 1.1.65；官方 generated man pages（CC-BY-4.0） |
 | OpenXR release notes | 1 | OpenXR SDK 1.1.48；16KB loader |
 | OpenXR full EXT source | 1 | 55,255 字符；Q7 9 个 EXT 函数 |
 | Android 平台 | 4 | 16 KB 页 / BLE / 定位 / 通知权限 |
 | GitHub | 851 | 155 仓库；87 store / 68 link-only |
-| 合计索引 | 3,635 | meta 2,726 / pico 624 / openxr 281 / android 4 |
+| 合计索引 | 5,854 | meta 2,726 / pico 624 / openxr 2,500 / android 4 |
 
 ## HTTP MCP + fold
 

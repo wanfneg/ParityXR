@@ -14,9 +14,10 @@ Thin MCP gateway + local VR documentation knowledge base for DSH.
 |---|---:|
 | Meta Horizon OS | 2,209 |
 | PICO developer docs | 289 |
-| Khronos OpenXR | 275 / 276 |
+| Khronos OpenXR chapters + man pages + notes | 2,500 |
+| Android platform docs | 4 |
 | GitHub official repos | 851 entries (155 repos; 87 content / 68 link-only) |
-| Index total | 3,626 |
+| Index total | 5,854 |
 
 ## Quick start
 

@@ -45,6 +45,12 @@
 - Android：4 页官方平台文档；Q18 的 loader 版本/16 KB release notes 仍缺。
 - GitHub：155 仓库元数据；87 有正文，68 只有链接。
 
+## 可分发链接目录
+
+- `knowledge/catalog/links.jsonl`：3,633 条 URL/标题元数据，可随仓库公开分发；不含正文。
+- `knowledge/catalog/stats.json`：按 namespace/source 的计数。
+- `knowledge/catalog/README.md`：字段、许可与重建说明。
+
 ## 记录
 
 - GAPS.md / META.md / GITHUB.md / license-report.md / REVIEW.md / INTEGRITY.md

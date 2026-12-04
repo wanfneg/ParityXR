@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-04T14:30:16.389Z",
+  "builtAt": "2026-12-04T14:40:59.347Z",
   "manifests": [
     "manifest-android.jsonl",
     "manifest-github.jsonl",
@@ -15,17 +15,17 @@
     "manifest-openxr.jsonl",
     "manifest.jsonl"
   ],
-  "manifestLines": 5854,
-  "verified": 5854,
+  "manifestLines": 5962,
+  "verified": 5962,
   "missing": 0,
   "zero": 0,
   "hashBad": 0,
   "errors": [],
   "errorCount": 0,
-  "corpusFiles": 5815,
+  "corpusFiles": 5923,
   "orphanCount": 0,
   "orphans": [],
-  "indexCount": 5854,
+  "indexCount": 5962,
   "byManifest": [
     {
       "manifest": "manifest-android.jsonl",
@@ -77,7 +77,7 @@
     },
     {
       "manifest": "manifest.jsonl",
-      "lines": 291
+      "lines": 399
     }
   ]
 }

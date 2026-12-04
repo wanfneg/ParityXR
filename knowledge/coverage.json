@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-04T14:31:25.223Z",
+  "builtAt": "2026-12-04T14:41:50.351Z",
   "openxr": {
     "expected": 276,
     "present": 2499,
@@ -15,20 +15,24 @@
     "coverage": 905.4
   },
   "pico": {
-    "present": 289,
+    "present": 397,
     "byEngine": {
       "native": 44,
-      "unity": 39,
-      "unreal": 57,
-      "spatial": 133,
-      "pico-cli": 16
+      "unity": 63,
+      "unreal": 65,
+      "spatial": 154,
+      "pico-cli": 20,
+      "portal": 51
     },
     "versions": {
-      "unknown": 45,
-      "6.3.x": 174,
-      "latest": 18,
-      "3.4.0": 49,
-      "6.0.x": 3
+      "unknown": 85,
+      "6.3.x": 223,
+      "latest": 22,
+      "3.4.0": 58,
+      "6.0.x": 6,
+      "6.0.0": 1,
+      "0.13.x": 1,
+      "1.1.0": 1
     },
     "fullTree": "unknown"
   },

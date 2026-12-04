@@ -1,15 +1,15 @@
 # 语料完整性审计
 
-> 2026-12-04T14:30:16.389Z
+> 2026-12-04T14:40:59.347Z
 
 | 项 | 值 |
 |---|---:|
-| manifest 条目 | 5854 |
-| 文件/哈希通过 | 5854 |
+| manifest 条目 | 5962 |
+| 文件/哈希通过 | 5962 |
 | 缺失/零字节/哈希不符 | 0 / 0 / 0 |
-| corpus .md 文件 | 5815 |
+| corpus .md 文件 | 5923 |
 | 未被 manifest 引用的孤儿文件 | 0 |
-| SQLite docs | 5854 |
+| SQLite docs | 5962 |
 
 ## 按 manifest
 - manifest-android.jsonl: 4
@@ -24,7 +24,7 @@
 - manifest-openxr-loader.jsonl: 1
 - manifest-openxr-man.jsonl: 2219
 - manifest-openxr.jsonl: 275
-- manifest.jsonl: 291
+- manifest.jsonl: 399
 
 ## 错误（最多 50）
 - 无

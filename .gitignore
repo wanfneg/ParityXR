@@ -1,0 +1,30 @@
+# Runtime state produced by scripts/start.mjs (logs, pids, generated config)
+.run/
+
+# Toolchain + binaries provisioned by scripts/setup (never committed)
+.tools/
+bin/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Generated knowledge corpus (local only, not redistributed)
+knowledge/corpus/
+knowledge/manifest*.jsonl
+knowledge/index.sqlite
+knowledge/index.sqlite-*
+knowledge/index.json
+.work/

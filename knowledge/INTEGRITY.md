@@ -1,0 +1,28 @@
+# 语料完整性审计
+
+> 2026-12-04T12:42:06.349Z
+
+| 项 | 值 |
+|---|---:|
+| manifest 条目 | 3626 |
+| 文件/哈希通过 | 3626 |
+| 缺失/零字节/哈希不符 | 0 / 0 / 0 |
+| corpus .md 文件 | 3587 |
+| 未被 manifest 引用的孤儿文件 | 0 |
+| SQLite docs | 3626 |
+
+## 按 manifest
+- manifest-github.jsonl: 851
+- manifest-meta-android.jsonl: 143
+- manifest-meta-native.jsonl: 416
+- manifest-meta-unity.jsonl: 822
+- manifest-meta-unreal.jsonl: 575
+- manifest-meta-webxr.jsonl: 253
+- manifest-openxr.jsonl: 275
+- manifest.jsonl: 291
+
+## 错误（最多 50）
+- 无
+
+## 孤儿文件（最多 50）
+- 无

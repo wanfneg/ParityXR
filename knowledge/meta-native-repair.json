@@ -1,0 +1,21 @@
+{
+  "urls": [
+    "https://developers.meta.com/vr/documentation/native/ps-matchmaking-skill-queries/",
+    "https://developers.meta.com/vr/documentation/native/ps-matchmaking-debugging/",
+    "https://developers.meta.com/vr/documentation/native/ps-p2p/",
+    "https://developers.meta.com/vr/documentation/native/audio-osp-vst-daw/",
+    "https://developers.meta.com/vr/documentation/native/move-face-tracking/",
+    "https://developers.meta.com/vr/documentation/native/move-eye-tracking/",
+    "https://developers.meta.com/vr/documentation/native/android/openxr-lsa-upgrade-guide/",
+    "https://developers.meta.com/vr/documentation/native/android/release-archive/",
+    "https://developers.meta.com/vr/documentation/native/android/mobile-application-signing-quest/"
+  ],
+  "notes": [
+    "4 URLs failed in pass 2 after 2 retries each: ps-matchmaking-skill-queries, ps-matchmaking-debugging and ps-p2p with net::ERR_CONNECTION_CLOSED; audio-osp-vst-daw with net::ERR_TIMED_OUT. Transient transport errors, no auth wall or 404 observed.",
+    "5 URLs were discovered by pass-2 pages but never attempted: the crawl stopped at the 250-page cap with these still at the tail of the BFS queue.",
+    "Coverage at handoff: 409 unique /vr/documentation/native/ URLs discovered, 400 saved and hash-verified in knowledge/corpus/meta-native/ + knowledge/manifest-meta-native.jsonl, 4 failed, 5 unattempted.",
+    "No login-walled section is involved; all 9 are public pages under https://developers.meta.com/vr/documentation/native/ (note the /vr/develop/ 302 redirect is normal).",
+    "Crawl artifacts: .run/meta-native/crawl.jsonl (pass 1, 150 records), .run/meta-native/crawl2.jsonl (pass 2, 254 records), crawler scripts crawl.mjs / crawl2.mjs / convert.mjs / convert2.mjs.",
+    "Repair should append to the existing 400-line manifest and corpus; do not overwrite existing entries."
+  ]
+}

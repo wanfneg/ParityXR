@@ -1,0 +1,19 @@
+{
+  "upstreams": [
+    {
+      "id": "knowledge",
+      "url": "http://127.0.0.1:8093/mcp",
+      "namespace": "vr"
+    },
+    {
+      "id": "meta-docs",
+      "url": "http://127.0.0.1:8091/mcp",
+      "namespace": "meta"
+    },
+    {
+      "id": "pico-docs",
+      "url": "http://127.0.0.1:8092/mcp",
+      "namespace": "pico"
+    }
+  ]
+}

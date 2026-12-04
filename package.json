@@ -1,0 +1,16 @@
+{
+  "name": "parityxr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thin MCP gateway federating Meta and PICO VR documentation upstreams for DSH",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "verify": "node scripts/verify.mjs",
+    "start:knowledge": "node scripts/start-knowledge.mjs",
+    "verify:knowledge": "node scripts/verify-knowledge.mjs"
+  }
+}

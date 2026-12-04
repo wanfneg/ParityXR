@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+// knowledge/http-server.mjs - MCP Streamable HTTP server for the local VR corpus.
+import http from "node:http";
+import { randomUUID } from "node:crypto";
+import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
+
+const db = openIndex();
+const PORT = Number(process.env.KNOWLEDGE_PORT || 8093);
+const HOST = process.env.KNOWLEDGE_HOST || "127.0.0.1";
+const sessions = new Set();
+
+const searchProps = {
+  query: { type: "string", description: "Natural-language or API query." },
+  engine: { type: "string", description: "Optional engine filter: native, unity, unreal, spatial, pico-cli, spec." },
+  version: { type: "string", description: "Optional documentation version filter, e.g. 6.3.x or 1.1.65." },
+  limit: { type: "integer", minimum: 1, maximum: 20, description: "Max results (default 8)." },
+};
+const searchSchema = { type: "object", properties: searchProps, required: ["query"] };
+
+const tools = [
+  {
+    name: "docs_search",
+    description: "Search the local VR corpus (Meta + PICO + OpenXR). Returns title, namespace, version, URL and a snippet. Call docs_fetch for exact wording; cite the returned URL/version.",
+    inputSchema: { type: "object", properties: Object.assign({ namespace: { type: "string", enum: ["meta", "pico", "openxr"] } }, searchProps), required: ["query"] },
+  },
+  {
+    name: "meta_docs_search",
+    description: "Search only Meta Horizon OS documentation. Cite the returned URL/version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "pico_docs_search",
+    description: "Search only PICO developer documentation. Cite the returned URL/version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "openxr_docs_search",
+    description: "Search only the Khronos OpenXR specification sources. Cite the returned source URL and spec version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "docs_fetch",
+    description: "Fetch the full local text of a document by id, path, or URL. Use after search when an API behavior question needs exact wording.",
+    inputSchema: { type: "object", properties: { key: { type: "string", description: "Document id, source path, or URL returned by search." } }, required: ["key"] },
+  },
+  {
+    name: "docs_stats",
+    description: "Show corpus counts by namespace and engine.",
+    inputSchema: { type: "object", properties: {} },
+  },
+];
+
+function callTool(name, args) {
+  const input = args || {};
+  if (name === "docs_search") return searchDocs(db, input.query, { namespace: input.namespace, engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "meta_docs_search") return searchDocs(db, input.query, { namespace: "meta", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "pico_docs_search") return searchDocs(db, input.query, { namespace: "pico", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "openxr_docs_search") return searchDocs(db, input.query, { namespace: "openxr", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "docs_fetch") {
+    const row = fetchDoc(db, input.key);
+    if (!row) throw new Error("Document not found: " + input.key);
+    return row;
+  }
+  if (name === "docs_stats") return stats(db);
+  throw new Error("Unknown tool: " + name);
+}
+
+function sendJson(res, status, payload, session) {
+  const text = JSON.stringify(payload);
+  const headers = { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(text) };
+  if (session) headers["mcp-session-id"] = session;
+  res.writeHead(status, headers);
+  res.end(text);
+}
+
+async function readBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 8 * 1024 * 1024) throw new Error("Request too large");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+function handleRpc(message, session) {
+  const id = message.id;
+  if (message.method === "initialize") {
+    const protocol = (message.params && message.params.protocolVersion) || "2025-06-18";
+    return { jsonrpc: "2.0", id, result: { protocolVersion: protocol, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "parityxr-knowledge", version: "0.1.0" } } };
+  }
+  if (message.method === "notifications/initialized" || message.method === "notifications/cancelled") return null;
+  if (message.method === "ping") return { jsonrpc: "2.0", id, result: {} };
+  if (message.method === "tools/list") return { jsonrpc: "2.0", id, result: { tools } };
+  if (message.method === "tools/call") {
+    const params = message.params || {};
+    try {
+      const data = callTool(params.name, params.arguments);
+      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], isError: false } };
+    } catch (error) {
+      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: String(error.message || error) }], isError: true } };
+    }
+  }
+  if (id !== undefined && id !== null) return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found: " + message.method } };
+  return null;
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    if (req.method === "GET" && url.pathname === "/health") {
+      return sendJson(res, 200, { status: "ok", service: "parityxr-knowledge", docs: stats(db).total });
+    }
+    if (url.pathname !== "/mcp") return sendJson(res, 404, { error: "not found" });
+    if (req.method === "DELETE") { res.writeHead(200); res.end(); return; }
+    if (req.method === "GET") {
+      res.writeHead(405, { allow: "POST, DELETE", "content-type": "text/plain" });
+      res.end("Use POST /mcp for MCP Streamable HTTP; SSE stream is not enabled.");
+      return;
+    }
+    if (req.method !== "POST") { res.writeHead(405, { allow: "POST, DELETE" }); res.end(); return; }
+    const body = await readBody(req);
+    let message;
+    try { message = JSON.parse(body); } catch (error) { return sendJson(res, 400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }); }
+    const incomingSession = req.headers["mcp-session-id"];
+    const session = incomingSession || randomUUID();
+    sessions.add(session);
+    const response = handleRpc(message, session);
+    if (!response) { res.writeHead(202, { "mcp-session-id": session }); res.end(); return; }
+    return sendJson(res, 200, response, session);
+  } catch (error) {
+    return sendJson(res, 500, { jsonrpc: "2.0", id: null, error: { code: -32603, message: String(error.message || error) } });
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.error("parityxr-knowledge HTTP MCP on http://" + HOST + ":" + PORT + "/mcp (" + stats(db).total + " docs)");
+});
+
+function close() {
+  try { db.close(); } catch (error) { /* closed */ }
+  server.close(() => process.exit(0));
+}
+process.on("SIGINT", close);
+process.on("SIGTERM", close);

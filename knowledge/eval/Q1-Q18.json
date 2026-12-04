@@ -1,0 +1,386 @@
+[
+  {
+    "q": "Q1",
+    "question": "VERTICAL_FLIP 到底是谁在翻？为什么 Quest 要挂、PICO 不挂？",
+    "answer": "规范原句是 coordinate origin must be considered flipped vertically——它声明的是「这张图的原点要按上下翻转来解释」，不是「运行时替你翻一次」。所以 VERTICAL_FLIP 是应用对合成层内容的声明，挂不挂取决于该平台合成器的行序约定，而不取决于扩展是否存在。PICO 的扩展支持表把 XR_FB_composition_layer_image_layout 标为公开且设备均支持，正好证明「扩展可用」不等于「该挂」；本项目实测 PICO 上挂了反而颠倒、Quest 上不挂才颠倒。最终判据是运行时长名（Quest 还是 PICO），扩展枚举只能用来确认结构体能不能用。Meta 侧关于行序的官方说明本地无来源，这一段结论由项目实测支撑。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/fb/fb_composition_layer_image_layout.adoc",
+        "quote": "XR_COMPOSITION_LAYER_IMAGE_LAYOUT_VERTICAL_FLIP_BIT_FB indicates the coordinate origin must be considered flipped vertically."
+      },
+      {
+        "namespace": "pico",
+        "url": "https://developer-cn.picoxr.com/document/native/about-extensions/",
+        "quote": "XR_FB_composition_layer_image_layout 公开 ✅ ✅ ✅（支持的扩展表）"
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:277-282（Q1；记录 vr_panel.c:1189-1202、:270-278；docs/platform/PICO-面板翻转-定案.md:60-81）",
+    "coverage": "partial",
+    "confidence": "high"
+  },
+  {
+    "q": "Q2",
+    "question": "用 XR_KHR_android_surface_swapchain 建面板 swapchain 时，哪些字段必须为 0？建出来的 swapchain 能 acquire 吗？",
+    "answer": "该扩展对 XrSwapchainCreateInfo 追加了 Valid Usage：format、sampleCount、faceCount、arraySize、mipCount 五个成员必须为 0，规范只列这五个，usageFlags 不在其中，仍按普通 swapchain 的语义填写。返回的 XrSwapchain 只允许传给 xrDestroySwapchain，对它调用 xrEnumerateSwapchainImages、xrAcquireSwapchainImage、xrWaitSwapchainImage 或 xrReleaseSwapchainImage 都是非法。图像由 Android Surface 的生产者写入，应用侧拿到的是 surface jobject，不是可 acquire 的图像队列，所以「建完能不能 acquire」的答案是：不能，这条路径根本不走 acquire。项目证据是 vr_panel.c 里五个字段逐个清零、且只 destroy 不 acquire。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/khr/khr_android_surface_swapchain.adoc",
+        "quote": "The XrSwapchainCreateInfo::format, sampleCount, faceCount, arraySize and mipCount members ... must: be zero."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/khr/khr_android_surface_swapchain.adoc",
+        "quote": "The only function that is allowed to be called on the XrSwapchain returned from this function is xrDestroySwapchain."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:283-288（Q2；记录 vr_panel.c:659-665、:678-687、:705-707）",
+    "coverage": "partial",
+    "confidence": "high"
+  },
+  {
+    "q": "Q3",
+    "question": "扩展函数什么时候可以调用？没启用扩展就 xrGetInstanceProcAddr 会怎样？",
+    "answer": "OpenXR 的扩展是 opt-in：必须在 XrInstanceCreateInfo::enabledExtensionNames 里声明，扩展功能才可用。对已启用扩展的函数，xrGetInstanceProcAddr 返回有效指针；名字不属于核心或已启用扩展集合时返回 XR_ERROR_FUNCTION_UNSUPPORTED，所以「函数存在」不等于「可以调」。对 interaction profile 同理：扩展没启用时该 profile 不进入可用集合，对它的建议绑定会按非法路径被拒（XR_ERROR_PATH_UNSUPPORTED；-22 是项目侧观察值）。项目在 vr_xr.c 与 vr_session.c 里都是先启用、再取指针，顺序不能反。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/api_initialization.adoc",
+        "quote": "xrGetInstanceProcAddr must: return XR_ERROR_FUNCTION_UNSUPPORTED if ... the string specified in name is not the name of an OpenXR core or enabled extension function."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/fundamentals.adoc",
+        "quote": "Extensions are optional:, and therefore must: be enabled by the application before the extended functionality is made available."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/valve/valve_analog_threshold.adoc",
+        "quote": "If a suggested binding with action and binding is not in the binding list for this interaction profile, the runtime must: return XR_ERROR_PATH_UNSUPPORTED."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:289-294（Q3；记录 vr_session.c:586-598、:609-613；vr_xr.c:101-110；vr_input.c:405-418）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q4",
+    "question": "xrSuggestInteractionProfileBindings 返回 XR_SUCCESS 说明了什么？能据此判断手柄能力吗？",
+    "answer": "XR_SUCCESS 只表示这次提交被接受：这些 action/binding 组合对该 interaction profile 合法，运行时记下了一份「建议」。它不表示运行时选中了该 profile，更不表示手柄真的按这些路径绑定——规范明说运行时可以因用户偏好、设备可用性等选择别的控件，Meta 的文档也把它称作 suggestion or hint。唯一可信判据是 xrGetCurrentInteractionProfile（配合 XR_EVENT_INTERACTION_PROFILE_CHANGED）返回的当前 profile 路径。项目实测 Quest 与 PICO 都返回 XR_SUCCESS 却绑到不同 profile，正好说明返回码不能用来判断手柄能力。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/input.adoc",
+        "quote": "runtimes have the ability to choose a different control depending on user preference, input device availability, or any other reason."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/mobile-openxr-actions-actionsets-bindings/",
+        "quote": "This default controller setting is expected to be successful on many devices that support OpenXR, yet it is still a suggestion or hint to the runtime."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/ext/ext_samsung_odyssey_controller.adoc",
+        "quote": "listen to the XrEventDataInteractionProfileChanged event and inspect the returned interaction profile from xrGetCurrentInteractionProfile"
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:295-300（Q4；记录 vr_input.c:496-500、:552-569；vr_xr.h:67-77）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q5",
+    "question": "/interaction_profiles/bytedance/pico4_controller 为什么在 PICO 上返回 -22？怎么才能真正绑上？",
+    "answer": "pico4_controller 的归属扩展是 XR_BD_controller_interaction：profile 由该扩展定义，不是核心 OpenXR 路径，也不是所有运行时都认识的通用名字。扩展没启用时该 profile 不在可用集合内，建议绑定会以非法路径被拒（-22 = XR_ERROR_PATH_UNSUPPORTED），所以调换 suggest 顺序、重试都无效，必须先启用扩展。启用后还要用 xrGetCurrentInteractionProfile 确认运行时确实选中了它；如果本机 loader/registry 里根本没有这个扩展名，启用会直接失败。项目证据是 vr_session.c:646-662 的启用列表与 vr_input.c:429-446 的建议绑定分支。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/bd/bd_controller_interaction.adoc",
+        "quote": "Interaction profile path for PICO 4: /interaction_profiles/bytedance/pico4_controller"
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/fundamentals.adoc",
+        "quote": "Extensions are optional:, and therefore must: be enabled by the application before the extended functionality is made available."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:301-306（Q5；记录 vr_session.c:646-662；vr_input.c:429-446）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q6",
+    "question": "XR_FB_render_model 的正确调用顺序是什么？如何判断「运行时无此能力」而不是「手柄还没连上」？",
+    "answer": "顺序是 xrEnumerateRenderModelPathsFB 枚举路径、xrGetRenderModelPropertiesFB 取属性（modelKey）、modelKey 有效时再 xrLoadRenderModelFB 载入；规范明确要求先枚举再取属性，用没枚举过的路径会得到 XR_ERROR_PATH_INVALID。能力请求放在 XrRenderModelCapabilitiesRequestFB 里，按需置 SUPPORTS_GLTF_2_0_SUBSET_2_BIT_FB。区分两种「没有」：实例扩展枚举里没有 XR_FB_render_model 就是运行时无此能力（函数指针全 NULL）；扩展在、但 xrGetRenderModelPropertiesFB 返回 XR_RENDER_MODEL_UNAVAILABLE_FB 且 modelKey == XR_NULL_RENDER_MODEL_KEY_FB，是设备或模型暂不可用，规范允许继续轮询等设备接入。项目证据：vr_rendermodel.c:82-137、vr_session.c:620-625、:683-689。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/fb/fb_render_model.adoc",
+        "quote": "The application must: call xrEnumerateRenderModelPathsFB to enumerate the valid render model paths ... before calling xrGetRenderModelPropertiesFB."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/fb/fb_render_model.adoc",
+        "quote": "If xrGetRenderModelPropertiesFB returns ... XR_RENDER_MODEL_UNAVAILABLE_FB and has a modelKey of XR_NULL_RENDER_MODEL_KEY_FB, this indicates that the model for the device is unavailable."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:307-312（Q6；记录 vr_rendermodel.c:82-137；vr_session.c:620-625、:683-689）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q7",
+    "question": "XR_FB_render_model 与 XR_EXT_render_model 是什么关系？本项目为什么只实现前者？",
+    "answer": "两者是同一能力的两代写法：XR_FB_render_model 是 Meta 的扩展（FB 后缀），XR_EXT_render_model 是 Khronos 在 1.1.x 规范里标准化的版本（EXT 后缀），都用于向运行时取 glTF 2.0 设备模型。API 命名按后缀区分，FB 侧是 xrEnumerateRenderModelPathsFB 一族；EXT 侧的对应函数名本地语料没有收录（ext_render_model.md 只抓到 94 行 Overview），不能凭记忆补全，只能标注本地无来源。本项目锁 1.0.34 头文件，该版本没有 EXT 版声明，因此只实现 FB——这是版本事实，不是 EXT 不存在。真要迁 EXT 必须同时升 headers/loader 并保留 FB 回退，因为运行时不保证两者都实现。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/ext/ext_render_model.adoc",
+        "quote": "This extension enables the application to retrieve a glTF 2.0 render model asset from a runtime and animate parts of the model."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/fb/fb_render_model.adoc",
+        "quote": "The application must: call xrEnumerateRenderModelPathsFB to enumerate the valid render model paths that are supported by the runtime"
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:313-318（Q7；记录 vr_rendermodel.h:6、:17-18）",
+    "coverage": "partial",
+    "confidence": "medium"
+  },
+  {
+    "q": "Q8",
+    "question": "为什么 XR_META_touch_controller_plus 必须被启用，而不是「能启用就启用」？",
+    "answer": "XR_META_touch_controller_plus 定义的是 profile /interaction_profiles/meta/touch_controller_plus，它由扩展引入；按 OpenXR 的启用模型，实例创建时没启用该扩展，这个 profile 就不在可用集合里。此时对它 suggest 会得到 -22（XR_ERROR_PATH_UNSUPPORTED），症状和「手柄没连上」很像，但成因是 profile 根本不可用。要区分「运行时表里有这个 profile」与「我可以绑定它」：前者是设备/运行时支持，后者取决于本次实例启用了哪些扩展。还有一个版本坑：OpenXR 1.1 的推广章节把路径改成了 /interaction_profiles/meta/touch_plus_controller（词序不同），跨版本对照时必须确认拼写。项目证据：vr_session.c:590-598。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/meta/meta_touch_controller_plus.adoc",
+        "quote": "Meta Quest Touch Plus Controller interaction profile path: /interaction_profiles/meta/touch_controller_plus"
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/pc/native-touch-plus-controllers/",
+        "quote": "In order to start using this interaction profile, you need to do two things: ... Include the extension name: XR_META_TOUCH_CONTROLLER_PLUS_EXTENSION_NAME"
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/versions.adoc",
+        "quote": "The interaction profile path was changed from /interaction_profiles/meta/touch_controller_plus to /interaction_profiles/meta/touch_plus_controller."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:319-324（Q8；记录 vr_session.c:590-598）",
+    "coverage": "partial",
+    "confidence": "medium"
+  },
+  {
+    "q": "Q9",
+    "question": "为什么交给 OpenXR 的输出结构体数组必须整体清零？PICO 上踩过什么坑？",
+    "answer": "OpenXR 的每个结构体都以 type 开头、next 指向链上的下一个结构（或 NULL），运行时按 type 分派、按 next 遍历；这是结构体契约，不是可选的初始化建议。malloc 之后只写 type、next 留着随机值，运行时会把垃圾指针当链节点解引用，行为未定义——这正是 PICO 上崩溃、且故障地址看起来像 ASCII 日志片段的原因（把字符串内存当成了指针）。修法是 calloc 或 memset 后只填必要字段，尤其是交给运行时的输出结构体数组要整体清零。项目证据：docs/platform/PICO-启动崩溃-根因与修复.md:44-90（经审计记录）。规范只写字段契约、不写「不清零会崩」，所以这条要靠实测补足。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/fundamentals.adoc",
+        "quote": "pname:next is code:NULL or a pointer to the next structure in a structure chain."
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/fundamentals.adoc",
+        "quote": "pname:type is the elink:XrStructureType of this structure."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:325-330（Q9；记录 docs/platform/PICO-启动崩溃-根因与修复.md:44-90）",
+    "coverage": "partial",
+    "confidence": "medium"
+  },
+  {
+    "q": "Q10",
+    "question": "xrCreateSession 返回 -50 是什么原因？调用顺序哪里错了？",
+    "answer": "-50 对应 XR_ERROR_GRAPHICS_REQUIREMENTS_CALL_MISSING（数值来自项目证据，符号名在规范里已核实）：图形绑定扩展要求先查图形需求再建会话。规范写明，如果没对同一 instance 与 systemId 调过 xrGetOpenGLESGraphicsRequirementsKHR，xrCreateSession 必须返回该错误（旧行为可能退化成 XR_ERROR_VALIDATION_FAILURE）。修法就是把「查图形需求」提到 xrCreateSession 之前，并检查返回的最低/最高 GLES 版本。项目证据：vr_session.c:2622-2631。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/khr/khr_opengl_es_enable.adoc",
+        "quote": "The runtime must: return XR_ERROR_GRAPHICS_REQUIREMENTS_CALL_MISSING ... on calls to xrCreateSession if xrGetOpenGLESGraphicsRequirementsKHR has not been called for the same instance and systemId."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:331-336（Q10；记录 vr_session.c:2622-2631）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q11",
+    "question": "会话没进 READY 时该怎么做？为什么不能在 IDLE 里反复 xrBeginSession？",
+    "answer": "规范写死了状态机：会话处于 XR_SESSION_STATE_READY 时才能 xrBeginSession，否则返回 XR_ERROR_SESSION_NOT_READY；收到 STOPPING 时要停帧循环并 xrEndSession，否则返回 XR_ERROR_SESSION_NOT_STOPPING。所以在 IDLE 里反复 begin 只会一直报错，不能把会话「推」进 running。没进 running 的正确做法是继续轮询事件、按约 250 ms 节流重试，而不是忙等或反复 begin。黑屏转圈通常是一直没等到 READY（或 READY 事件被漏处理），而不是 begin 调用本身写错。项目证据：vr_session.c:1177-1197、:1252-1276。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/session.adoc",
+        "quote": "An application must: call xrBeginSession when the session is in the XR_SESSION_STATE_READY state, or XR_ERROR_SESSION_NOT_READY will be returned."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:337-342（Q11；记录 vr_session.c:1177-1197、:1252-1276）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q12",
+    "question": "开了透视却看不到真实世界，OpenXR 侧通常还差哪几步？",
+    "answer": "OpenXR 侧第一步是用 xrEnumerateEnvironmentBlendModes 查该 view configuration 支持哪些模式，并在 xrEndFrame 里填 environmentBlendMode。工程上还差 manifest 门禁：官方明确未声明 `<uses-feature android:name=\"com.oculus.feature.PASSTHROUGH\" android:required=\"true\" />` 时 passthrough 扩展不会启用。但 Quest 的官方说法是：Meta 设备目前只支持 XR_ENVIRONMENT_BLEND_MODE_OPAQUE（Quest 与 Rift），即使开透视也要填 OPAQUE。透视不是靠 ALPHA_BLEND，而是把 XR_FB_passthrough 层排在投影层之前提交，alpha 由 XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT 控制，官方建议置位。因此「必须含 ALPHA_BLEND、BLEND_TEXTURE_SOURCE_ALPHA 只在 ALPHA_BLEND 下置位」这套判据在 Quest 上不成立，那是手持 AR 设备的模型，写死就会出现开了透视仍不透明。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/rendering.adoc",
+        "quote": "The composited image will then blend with the environment in one of three modes, based on the application's chosen environment blend mode."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/mobile-passthrough/",
+        "quote": "The Meta Quest OpenXR implementation requires XrFrameEndInfo::environmentBlendMode to be set to XR_ENVIRONMENT_BLEND_MODE_OPAQUE, even when the passthrough is used."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/mobile-passthrough/",
+        "quote": "The passthrough OpenXR extensions will not enable if this feature flag is not set in the manifest file."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/mobile-openxr-system-info/",
+        "quote": "Meta devices currently only support XR_ENVIRONMENT_BLEND_MODE_OPAQUE on Quest and Rift."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:343-348（Q12；记录 vr_session.c:2085-2099、:2176-2192；vr_scene.c:798-817、:876-896）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q13",
+    "question": "一个应用最多能提交几层？maxLayerCount 取不到时怎么办？",
+    "answer": "层数上限是运行时能力：XrSystemGraphicsProperties::maxLayerCount，由 xrGetSystemProperties 返回，规范只保证它不小于 XR_MIN_COMPOSITION_LAYERS_SUPPORTED，不是 24 这种常量。工程上取 layerCap = min(24, maxLayerCount)，maxLayerCount 为 0 时视为「未知」、不参与 min，避免把自己压成 0 层。xrEndFrame 的 layerCount 超过上限会被拒，所以被截断的槽位必须同时回收可见性与交互，否则出现「看不见还能点」。项目证据：vr_session.c:375-377、:1689-1698、:2146-2164。",
+    "docs": [
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/system.adoc",
+        "quote": "maxLayerCount is the maximum number of composition layers supported by this system. The runtime must: support at least XR_MIN_COMPOSITION_LAYERS_SUPPORTED layers."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:349-354（Q13；记录 vr_session.c:375-377、:1689-1698、:2146-2164）",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q14",
+    "question": "为什么要在 manifest 里声明 metavr:uses-metavr-sdk（旧元素 horizonos:uses-horizonos-sdk）？不声明会怎样？",
+    "answer": "Horizon OS 用 manifest 里的 SDK 声明元素表达「我需要的最低 OS 能力」：当前写法是 metavr:uses-metavr-sdk，命名空间 xmlns:metavr=\"http://schemas.meta.com/metavr-sdk\"，并给 min/target 两个版本号。官方原文说明该元素目前仍为「可选」；不声明不会立刻报错，但拿不到版本门槛保护——设备 OS 缺少所调 API 时，Platform SDK 调用会以 InternalError（status 1）失败；声明后若 minSdkVersion 高于设备版本，安装会被阻止，商店可能过滤/不展示。旧的 horizonos:uses-horizonos-sdk 仍被 OS 和开发者后台接受，官方建议新工程改用 metavr。声明的作用是让系统按声明的版本做分发与行为约束，官方称可提升跨版本稳定性；当前文档给出的门槛示例是 v81。审计里写的 http://schemas.horizonos/sdk 命名空间与「v77 起未声明就拒绝沉浸式帧路由」本地无来源，只能标为待核实，不能当规范引用。项目证据：app/src/main/AndroidManifest.xml:3、:69-70（经审计记录）。",
+    "docs": [
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/android-apps/metavr-os-sdk-versioning",
+        "quote": "Horizon OS and the Meta Horizon Developer Dashboard still accept the older uses-horizonos-sdk element, so applications that declared it keep working. Use uses-metavr-sdk for new work."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/android-apps/metavr-os-sdk-versioning",
+        "quote": "For now, including this element in your app's manifest is optional."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/android-apps/metavr-os-sdk-versioning",
+        "quote": "Within the root <manifest> element, add the following XML namespace attribute: xmlns:metavr=http://schemas.meta.com/metavr-sdk."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/android-apps/min-os-versions",
+        "quote": "A minimum OS version of v81 is required by the uses-metavr-sdk element, formerly uses-horizonos-sdk"
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/android-apps/min-os-versions",
+        "quote": "An OS without an API fails the call with status code 1 (InternalError), the same code as other internal errors, so require the API's minimum Horizon OS version in AndroidManifest.xml rather than branching on a status code."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:355-360（Q14；记录 app/src/main/AndroidManifest.xml:3、:69-70）",
+    "coverage": "partial",
+    "confidence": "medium"
+  },
+  {
+    "q": "Q15",
+    "question": "为什么 com.oculus.feature.RENDER_MODEL 要同时写 uses-feature 和 uses-permission？",
+    "answer": "Meta 的扩展可见性靠 manifest 里成对的 feature 与 permission：com.oculus.feature.RENDER_MODEL 放 uses-feature，com.oculus.permission.RENDER_MODEL 放 uses-permission，两个字符串前缀不同，不是把同一个名字写两遍。官方接入示例（虚拟键盘、物理键盘页）都是这两行一起给。缺任一条，加载器不会把 XR_FB_render_model 放进实例扩展表，xrGetInstanceProcAddr 取到的函数指针全是 NULL——这不是运行时能力缺失，而是安装期声明没配对。所以排查顺序是先看 manifest 再看运行时；加载器日志原文那句 skipping extension=... 本地无来源，属项目观测。项目证据：app/src/main/AndroidManifest.xml:12-23。",
+    "docs": [
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/mobile-openxr-virtual-keyboard-integration/",
+        "quote": "Tell the system this app uses render model extensions: <uses-feature android:name=com.oculus.feature.RENDER_MODEL .../> <uses-permission android:name=com.oculus.permission.RENDER_MODEL />"
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:361-366（Q15；记录 app/src/main/AndroidManifest.xml:12-23）",
+    "coverage": "partial",
+    "confidence": "medium"
+  },
+  {
+    "q": "Q16",
+    "question": "改 pvr.display.orientation 能修 PICO 上下颠倒吗？",
+    "answer": "PICO 官方 FAQ 确实给过这个修法：画面上下颠倒时「确认 manifest 文件中的标签配置，尝试修改其中的旋转角度」，并给出 pvr.display.orientation 的 0 与 180 两个取值。但本项目实测两个取值都不改变上下颠倒，说明成因不在这个 manifest 键，删掉条目也不影响现象。正确落点是合成层行序：按 XR_FB_composition_layer_image_layout 的 VERTICAL_FLIP 语义处理，且判据按运行时长名走，而不是继续调 manifest 角度。结论是「官方 FAQ 存在但被实测证伪」，引用时必须标注已证伪。项目证据：docs/platform/PICO-面板翻转-定案.md:89（经审计记录）。",
+    "docs": [
+      {
+        "namespace": "pico",
+        "url": "https://developer-cn.picoxr.com/document/native/faq/",
+        "quote": "问题1：发现应用中的画面上下颠倒怎么办？答: 确认manifest文件中的标签配置，尝试修改其中的旋转角度"
+      },
+      {
+        "namespace": "pico",
+        "url": "https://developer-cn.picoxr.com/document/native/faq/",
+        "quote": "<meta-data android:name=pvr.display.orientation android:value=0 /> ... android:value=180 />"
+      },
+      {
+        "namespace": "openxr",
+        "url": "https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/extensions/fb/fb_composition_layer_image_layout.adoc",
+        "quote": "XR_COMPOSITION_LAYER_IMAGE_LAYOUT_VERTICAL_FLIP_BIT_FB indicates the coordinate origin must be considered flipped vertically."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:367-372（Q16；记录 AndroidManifest.xml:103-113；docs/platform/PICO-面板翻转-定案.md:89）。注：§5.3 又把该条目的删除记在 app/build.gradle.kts:103-113，两处引用需统一。",
+    "coverage": "yes",
+    "confidence": "high"
+  },
+  {
+    "q": "Q17",
+    "question": "Quest（Horizon OS）上 BLE 扫描不到设备，权限侧最可能缺什么？",
+    "answer": "Android 的定位权限是 BLE 扫描最常见的门禁：ACCESS_COARSE_LOCATION 给粗略位置、ACCESS_FINE_LOCATION 给精确位置，Meta 的定位接入页要求两条都在 manifest 声明，并在合适时机做运行时请求。官方还建议不要单独请求 FINE，而是把 FINE 与 COARSE 放在同一次运行时请求里，因为用户可能只授予粗略位置。审计提到的两条细节——ACCESS_FINE_LOCATION 不能加 maxSdkVersion、API 26–28 还需 ACCESS_COARSE_LOCATION——属于 Android 平台权限语义，本地语料只有 XR 文档，无来源，不能凭记忆断言；POST_NOTIFICATIONS 与扫描门禁无关这点同样本地无来源。项目证据：app/src/main/AndroidManifest.xml:41-59（经审计记录）。",
+    "docs": [
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/move-location/",
+        "quote": "Use android.permission.ACCESS_COARSE_LOCATION if your app needs approximate location information. Use android.permission.ACCESS_FINE_LOCATION if your app needs precise location information."
+      },
+      {
+        "namespace": "meta",
+        "url": "https://developers.meta.com/vr/documentation/native/android/move-location/",
+        "quote": "avoid requesting the ACCESS_FINE_LOCATION permission in isolation. Instead, make a single runtime request for the ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION permissions."
+      }
+    ],
+    "project_evidence": ".run/vr-project-audit.md:373-378（Q17；记录 app/src/main/AndroidManifest.xml:41-59）",
+    "external_links": [
+      "https://developer.android.com/training/location/permissions",
+      "https://developer.android.com/develop/connectivity/bluetooth/bt-permissions"
+    ],
+    "external_links_note": "未入库，未作为答案依据",
+    "coverage": "partial",
+    "confidence": "low"
+  },
+  {
+    "q": "Q18",
+    "question": "预编译 libopenxr_loader.so 需要满足什么才能装到 Android 15+ 设备？本项目怎么防回退？",
+    "answer": "这一题的规范部分本地无来源：语料里没有 Android 16 KB 页、ELF p_align 或 OpenXR loader 版本修复的任何材料，所以不能凭记忆写 p_align >= 0x4000 或 loader 1.1.65 起修复。可核实的只有项目侧做法：构建期任务扫描预编译 libopenxr_loader.so 的段对齐，不满足就让构建失败，防止把不合格的 so 打进包（app/build.gradle.kts:326-392，:334）。要把这条升级成「官方要求」，需要先把 Android 官方 16 KB 页文档与 Khronos loader release notes 补进语料，否则只能标为项目经验与待验证假设。",
+    "docs": [],
+    "project_evidence": ".run/vr-project-audit.md:380-385（Q18；记录 app/build.gradle.kts:326-392、:334）",
+    "external_links": [
+      "https://developer.android.com/guide/practices/page-sizes",
+      "https://github.com/KhronosGroup/OpenXR-SDK-Source/releases"
+    ],
+    "external_links_note": "未入库，未作为答案依据",
+    "coverage": "no",
+    "confidence": "low"
+  }
+]

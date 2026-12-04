@@ -1,0 +1,58 @@
+{
+  "builtAt": "2026-12-04T12:42:06.349Z",
+  "manifests": [
+    "manifest-github.jsonl",
+    "manifest-meta-android.jsonl",
+    "manifest-meta-native.jsonl",
+    "manifest-meta-unity.jsonl",
+    "manifest-meta-unreal.jsonl",
+    "manifest-meta-webxr.jsonl",
+    "manifest-openxr.jsonl",
+    "manifest.jsonl"
+  ],
+  "manifestLines": 3626,
+  "verified": 3626,
+  "missing": 0,
+  "zero": 0,
+  "hashBad": 0,
+  "errors": [],
+  "errorCount": 0,
+  "corpusFiles": 3587,
+  "orphanCount": 0,
+  "orphans": [],
+  "indexCount": 3626,
+  "byManifest": [
+    {
+      "manifest": "manifest-github.jsonl",
+      "lines": 851
+    },
+    {
+      "manifest": "manifest-meta-android.jsonl",
+      "lines": 143
+    },
+    {
+      "manifest": "manifest-meta-native.jsonl",
+      "lines": 416
+    },
+    {
+      "manifest": "manifest-meta-unity.jsonl",
+      "lines": 822
+    },
+    {
+      "manifest": "manifest-meta-unreal.jsonl",
+      "lines": 575
+    },
+    {
+      "manifest": "manifest-meta-webxr.jsonl",
+      "lines": 253
+    },
+    {
+      "manifest": "manifest-openxr.jsonl",
+      "lines": 275
+    },
+    {
+      "manifest": "manifest.jsonl",
+      "lines": 291
+    }
+  ]
+}

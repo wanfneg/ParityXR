@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// knowledge/mcp-server.mjs - stdio MCP server for the local VR corpus.
+import readline from "node:readline";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
+
+const INDEX = path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
+let db;
+try { db = openIndex(INDEX); }
+catch (error) { console.error("knowledge MCP: " + error.message); process.exit(1); }
+
+const searchSchema = {
+  type: "object",
+  properties: {
+    query: { type: "string", description: "Natural-language or API query." },
+    engine: { type: "string", description: "Optional engine filter: native, unity, unreal, spatial, pico-cli, spec." },
+    version: { type: "string", description: "Optional documentation version filter, e.g. 6.3.x or 1.1.65." },
+    limit: { type: "integer", minimum: 1, maximum: 20, description: "Max results (default 8)." },
+  },
+  required: ["query"],
+};
+
+const tools = [
+  {
+    name: "docs_search",
+    description: "Search the local VR documentation corpus (Meta + PICO + OpenXR). Returns title, namespace, version, URL and a snippet. Call docs_fetch for the full page; cite the returned URL/version.",
+    inputSchema: {
+      type: "object",
+      properties: Object.assign({ namespace: { type: "string", enum: ["meta", "pico", "openxr"] } }, searchSchema.properties),
+      required: ["query"],
+    },
+  },
+  {
+    name: "meta_docs_search",
+    description: "Search only Meta Horizon OS documentation. Cite the returned URL/version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "pico_docs_search",
+    description: "Search only PICO developer docs (PICO Spatial / Unity / Unreal / Native / pico-cli). Cite the returned URL/version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "openxr_docs_search",
+    description: "Search only Khronos OpenXR specification sources. Cite the returned source URL and spec version.",
+    inputSchema: searchSchema,
+  },
+  {
+    name: "docs_fetch",
+    description: "Fetch the full local text of a document by id, path, or URL. Use after search when an API behavior question needs exact wording.",
+    inputSchema: {
+      type: "object",
+      properties: { key: { type: "string", description: "Document id, source path, or URL returned by search." } },
+      required: ["key"],
+    },
+  },
+  {
+    name: "docs_stats",
+    description: "Show corpus counts by namespace and engine.",
+    inputSchema: { type: "object", properties: {} },
+  },
+];
+
+function send(message) {
+  process.stdout.write(JSON.stringify(message) + "\n");
+}
+
+function callTool(name, args) {
+  const input = args || {};
+  if (name === "docs_search") return searchDocs(db, input.query, { namespace: input.namespace, engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "meta_docs_search") return searchDocs(db, input.query, { namespace: "meta", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "pico_docs_search") return searchDocs(db, input.query, { namespace: "pico", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "openxr_docs_search") return searchDocs(db, input.query, { namespace: "openxr", engine: input.engine, version: input.version, limit: input.limit });
+  if (name === "docs_fetch") {
+    const row = fetchDoc(db, input.key);
+    if (!row) throw new Error("Document not found: " + input.key);
+    return row;
+  }
+  if (name === "docs_stats") return stats(db);
+  throw new Error("Unknown tool: " + name);
+}
+
+function handle(message) {
+  const id = message.id;
+  const method = message.method;
+  if (method === "initialize") {
+    send({
+      jsonrpc: "2.0",
+      id: id,
+      result: {
+        protocolVersion: (message.params && message.params.protocolVersion) || "2025-06-18",
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "parityxr-knowledge", version: "0.1.0" },
+      },
+    });
+    return;
+  }
+  if (method === "notifications/initialized") return;
+  if (method === "ping") { send({ jsonrpc: "2.0", id: id, result: {} }); return; }
+  if (method === "tools/list") { send({ jsonrpc: "2.0", id: id, result: { tools: tools } }); return; }
+  if (method === "tools/call") {
+    const params = message.params || {};
+    try {
+      const data = callTool(params.name, params.arguments);
+      send({ jsonrpc: "2.0", id: id, result: { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], isError: false } });
+    } catch (error) {
+      send({ jsonrpc: "2.0", id: id, result: { content: [{ type: "text", text: String(error.message || error) }], isError: true } });
+    }
+    return;
+  }
+  if (id !== undefined && id !== null) {
+    send({ jsonrpc: "2.0", id: id, error: { code: -32601, message: "Method not found: " + method } });
+  }
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on("line", (line) => {
+  if (!line.trim()) return;
+  let message;
+  try { message = JSON.parse(line); } catch (error) { return; }
+  handle(message);
+});
+rl.on("close", () => { try { db.close(); } catch (error) { /* already closed */ } });

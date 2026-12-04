@@ -1,0 +1,19 @@
+# ParityXR gateway — DSH MCP client fragment (template only).
+#
+# Usage:
+#   1. Start the gateway:  node scripts/start.mjs
+#   2. Merge the block below into $DSH_HOME/profiles/<profile>/cordis.patch.yml
+#   3. Restart DSH; expect mcp__parityxr-gateway__* tools.
+#
+# Do not list upstreams here: DSH connects to one endpoint only. Adding a new
+# upstream is a fold.config.json change, not a DSH change.
+
+- insert:
+    - id: mcp-vr-gateway
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: parityxr-gateway
+        transport: streamable-http
+        url: http://127.0.0.1:8080/mcp
+        # headers:                       # only needed if fold auth is enabled
+        #   Authorization: "Bearer <token>"

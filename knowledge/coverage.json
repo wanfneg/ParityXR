@@ -1,0 +1,47 @@
+{
+  "builtAt": "2026-12-04T10:01:17.215Z",
+  "openxr": {
+    "expected": 276,
+    "present": 275,
+    "coreExpected": 14,
+    "corePresent": 13,
+    "extExpected": 262,
+    "extPresent": 262,
+    "missingCore": [
+      "chapters/preamble.adoc"
+    ],
+    "missingExtCount": 0,
+    "missingExtSample": [],
+    "coverage": 99.6
+  },
+  "pico": {
+    "present": 289,
+    "byEngine": {
+      "native": 44,
+      "unity": 39,
+      "unreal": 57,
+      "spatial": 133,
+      "pico-cli": 16
+    },
+    "versions": {
+      "unknown": 45,
+      "6.3.x": 174,
+      "latest": 18,
+      "3.4.0": 49,
+      "6.0.x": 3
+    },
+    "fullTree": "unknown"
+  },
+  "meta": {
+    "present": 2209,
+    "fullTree": "unknown"
+  },
+  "github": {
+    "total": 155,
+    "store": 87,
+    "link": 68,
+    "indexed": 155
+  },
+  "overall": "partial",
+  "note": "Counts are local corpus vs known/unknown source inventories. This is not a completeness guarantee."
+}

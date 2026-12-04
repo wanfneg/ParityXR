@@ -1,0 +1,9 @@
+{
+  "upstreams": [
+    {
+      "id": "knowledge",
+      "url": "http://127.0.0.1:8093/mcp",
+      "namespace": "vr"
+    }
+  ]
+}

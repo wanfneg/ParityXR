@@ -10,9 +10,10 @@
 | PICO 门户 | 289 | native 44 / unity 39 / unreal 57 / spatial 133 / pico-cli 16 |
 | Khronos OpenXR | 275 | 1.1.65；262/262 扩展 + 13/14 核心章节 |
 | OpenXR man pages | 3 | 1.1.65；Q6/Q7 gapfill（FB/EXT render model、flag bits） |
+| OpenXR release notes | 1 | OpenXR SDK 1.1.48；16KB loader |
 | Android 平台 | 4 | 16 KB 页 / BLE / 定位 / 通知权限 |
 | GitHub | 851 | 155 仓库；87 store / 68 link-only |
-| 合计索引 | 3,633 | meta 2,726 / pico 624 / openxr 279 / android 4 |
+| 合计索引 | 3,634 | meta 2,726 / pico 624 / openxr 280 / android 4 |
 
 ## HTTP MCP + fold
 

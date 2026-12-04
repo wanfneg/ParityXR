@@ -5,6 +5,7 @@
 - 依据文件：`knowledge/eval/Q1-Q18.md`（答案集）、`.run/vr-project-audit.md`（题面与验收要点）
 - 写入范围：**仅本文件**。未修改 corpus / index / manifest / coverage，未重跑爬虫，未改动任何 MCP 服务
 - 语料基线（`docs_stats` 实测）：total **3626**；meta **2726** / pico **624** / openxr **276**；openxr 版本 **1.1.65**
+- 补源后 Q17/Q18 见 `Q17-Q18-RECHECK.md`（均 pass）；本文件保留当时 partial 结论。
 
 ## 0. 验收口径
 

@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-04T13:31:18.209Z",
-  "total": 3633,
+  "generatedAt": "2026-12-04T13:59:08.098Z",
+  "total": 3634,
   "byNamespace": {
     "android": 4,
     "meta": 2726,
     "pico": 624,
-    "openxr": 279
+    "openxr": 280
   },
   "bySource": {
     "android": 4,
     "github": 851,
     "godot-xr": 1,
     "meta": 2209,
-    "khronos": 278,
+    "khronos": 279,
     "pico": 289,
     "webspatial": 1
   },

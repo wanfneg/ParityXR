@@ -1,0 +1,12 @@
+.git
+.run
+node_modules
+.tools
+bin
+knowledge/corpus
+knowledge/manifest*.jsonl
+knowledge/index.sqlite*
+knowledge/index.json
+knowledge/eval
+docs
+*.tgz

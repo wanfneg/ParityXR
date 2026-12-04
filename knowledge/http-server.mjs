@@ -1,12 +1,29 @@
 #!/usr/bin/env node
 // knowledge/http-server.mjs - MCP Streamable HTTP server for the local VR corpus.
 import http from "node:http";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
-const db = openIndex();
-const PORT = Number(process.env.KNOWLEDGE_PORT || 8093);
-const HOST = process.env.KNOWLEDGE_HOST || "127.0.0.1";
+function resolveIndexPath() {
+  const eq = process.argv.find((a) => a.startsWith("--index="));
+  if (eq) return path.resolve(eq.slice("--index=".length));
+  const at = process.argv.indexOf("--index");
+  if (at >= 0 && process.argv[at + 1]) return path.resolve(process.argv[at + 1]);
+  if (process.env.PARITYXR_INDEX) return path.resolve(process.env.PARITYXR_INDEX);
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
+}
+const INDEX = resolveIndexPath();
+const db = openIndex(INDEX);
+const PORT = Number(process.env.PARITYXR_PORT || process.env.KNOWLEDGE_PORT || 8093);
+const HOST = process.env.PARITYXR_HOST || process.env.KNOWLEDGE_HOST || "127.0.0.1";
+const AUTH_TOKEN = process.env.PARITYXR_AUTH_TOKEN || "";
+const CORS_ORIGIN = process.env.PARITYXR_CORS_ORIGIN || "";
+const MAX_BODY = Number(process.env.PARITYXR_MAX_BODY_BYTES || 8 * 1024 * 1024);
+const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-06-18", "2025-03-26", "2024-11-05"];
+const SERVER_NAME = "parityxr-knowledge";
+const SERVER_VERSION = "0.1.0";
 const sessions = new Set();
 
 const searchProps = {
@@ -69,6 +86,7 @@ function sendJson(res, status, payload, session) {
   const text = JSON.stringify(payload);
   const headers = { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(text) };
   if (session) headers["mcp-session-id"] = session;
+  if (CORS_ORIGIN) { headers["access-control-allow-origin"] = CORS_ORIGIN; headers["vary"] = "Origin"; }
   res.writeHead(status, headers);
   res.end(text);
 }
@@ -78,7 +96,7 @@ async function readBody(req) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 8 * 1024 * 1024) throw new Error("Request too large");
+    if (size > MAX_BODY) throw new Error("Request too large");
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString("utf8");
@@ -87,8 +105,9 @@ async function readBody(req) {
 function handleRpc(message, session) {
   const id = message.id;
   if (message.method === "initialize") {
-    const protocol = (message.params && message.params.protocolVersion) || "2025-06-18";
-    return { jsonrpc: "2.0", id, result: { protocolVersion: protocol, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "parityxr-knowledge", version: "0.1.0" } } };
+    const requested = message.params && message.params.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0];
+    return { jsonrpc: "2.0", id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: SERVER_NAME, version: SERVER_VERSION }, instructions: "Search the local ParityXR VR documentation corpus. Use docs_search first, then docs_fetch for exact wording; cite namespace, URL and version." } };
   }
   if (message.method === "notifications/initialized" || message.method === "notifications/cancelled") return null;
   if (message.method === "ping") return { jsonrpc: "2.0", id, result: {} };
@@ -109,10 +128,19 @@ function handleRpc(message, session) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
+    if (CORS_ORIGIN) { res.setHeader("access-control-allow-origin", CORS_ORIGIN); res.setHeader("vary", "Origin"); }
+    if (req.method === "OPTIONS" && url.pathname === "/mcp") {
+      res.writeHead(204, { "access-control-allow-methods": "POST, GET, DELETE, OPTIONS", "access-control-allow-headers": "content-type, authorization, mcp-session-id, accept", "access-control-max-age": "600" });
+      res.end();
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/health") {
-      return sendJson(res, 200, { status: "ok", service: "parityxr-knowledge", docs: stats(db).total });
+      return sendJson(res, 200, { status: "ok", service: "parityxr-knowledge", docs: stats(db).total, version: SERVER_VERSION });
     }
     if (url.pathname !== "/mcp") return sendJson(res, 404, { error: "not found" });
+    if (AUTH_TOKEN && (req.headers.authorization || "") !== "Bearer " + AUTH_TOKEN) {
+      return sendJson(res, 401, { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } });
+    }
     if (req.method === "DELETE") { res.writeHead(200); res.end(); return; }
     if (req.method === "GET") {
       res.writeHead(405, { allow: "POST, DELETE", "content-type": "text/plain" });

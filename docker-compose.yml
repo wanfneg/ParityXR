@@ -1,0 +1,15 @@
+services:
+  parityxr-mcp:
+    build: .
+    image: parityxr-mcp:local
+    ports:
+      - "127.0.0.1:8093:8093"
+    environment:
+      PARITYXR_INDEX: /data/index.sqlite
+      PARITYXR_HOST: 0.0.0.0
+      PARITYXR_PORT: 8093
+      PARITYXR_AUTH_TOKEN: ${PARITYXR_AUTH_TOKEN:-}
+      PARITYXR_CORS_ORIGIN: ${PARITYXR_CORS_ORIGIN:-}
+    volumes:
+      - ./knowledge:/data
+    restart: unless-stopped

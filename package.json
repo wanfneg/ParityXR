@@ -28,6 +28,7 @@
     "start:knowledge": "node scripts/start-knowledge.mjs",
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
     "mcp": "node knowledge/mcp-server.mjs",
-    "test:mcp": "node scripts/test-mcp-stdio.mjs"
+    "test:mcp": "node scripts/test-mcp-stdio.mjs",
+    "test:mcp:http": "node scripts/test-mcp-http.mjs"
   }
 }

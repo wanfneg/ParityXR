@@ -58,6 +58,15 @@ node scripts/verify-knowledge.mjs
 
 The repository is still private and the npm package is not published; the configs are ready for later release.
 
+## Self-hosted HTTP MCP
+
+```bash
+docker compose up -d --build
+npm run test:mcp:http
+```
+
+Endpoint: `http://127.0.0.1:8093/mcp`. The container reads the local index through `./knowledge:/data`; corpus and index are not baked into the image. Docker was not available on the current build host, so this path is packaged but not yet Docker-run-verified.
+
 ## Notes
 
 - Meta/PICO shims are optional. Gateway health is degraded when they are down; the direct stdio knowledge server does not depend on them.

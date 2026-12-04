@@ -96,6 +96,44 @@ node knowledge/build-index.mjs
 }
 ```
 
+## 远程 Streamable HTTP（自托管）
+
+构建并启动：
+
+```bash
+docker compose up -d --build
+```
+
+服务地址：
+
+```text
+http://127.0.0.1:8093/mcp
+```
+
+如果设置了 `PARITYXR_AUTH_TOKEN`，请求需要：
+
+```text
+Authorization: Bearer <token>
+```
+
+通用远程 MCP 配置（具体字段以客户端为准）：
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "url": "http://127.0.0.1:8093/mcp",
+      "headers": {
+        "Authorization": "Bearer <token>"
+      }
+    }
+  }
+}
+```
+
+容器通过 `./knowledge:/data` 读取本地索引；不把 corpus/index 打进镜像。  
+默认只绑定 `127.0.0.1`，不要直接暴露到公网。
+
 ## 其他 stdio 客户端
 
 任何支持 MCP stdio 的客户端都可以用：

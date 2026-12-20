@@ -31,6 +31,7 @@ function walk(dir, out) {
 walk(path.join(root, "docs"), files);
 walk(path.join(root, "knowledge"), files);
 walk(path.join(root, "skills"), files);
+walk(path.join(root, "data"), files);
 
 const failures = [];
 const checked = new Set();

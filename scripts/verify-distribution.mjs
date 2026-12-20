@@ -29,6 +29,13 @@ const required = [
   "knowledge/http-server.mjs",
   "knowledge/build-index.mjs",
   "knowledge/catalog/links.jsonl",
+  "data/openxr-starter.sqlite",
+  "data/openxr-starter.json",
+  "data/README.md",
+  "assets/banner-light.svg",
+  "assets/banner-dark.svg",
+  "assets/architecture-light.svg",
+  "assets/architecture-dark.svg",
 ];
 
 function run(command, args, options = {}) {

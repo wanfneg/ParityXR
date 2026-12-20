@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="ParityXR — local-first XR documentation, searchable through MCP">
+  <rect width="1280" height="360" fill="#F7F4EC"/>
+  <g stroke="#101820" stroke-opacity="0.055" stroke-width="1">
+    <path d="M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280"/>
+    <path d="M40 0V360M80 0V360M120 0V360M160 0V360M200 0V360M240 0V360M280 0V360M320 0V360M360 0V360M400 0V360M440 0V360M480 0V360M520 0V360M560 0V360M600 0V360M640 0V360M680 0V360M720 0V360M760 0V360M800 0V360M840 0V360M880 0V360M920 0V360M960 0V360M1000 0V360M1040 0V360M1080 0V360M1120 0V360M1160 0V360M1200 0V360M1240 0V360"/>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M96 126 L156 94 L216 126 L156 158 Z" stroke="#1F5EFF" stroke-width="6"/>
+    <path d="M96 176 L156 144 L216 176 L156 208 Z" stroke="#D9902F" stroke-width="6"/>
+    <path d="M96 126 V176 M216 126 V176 M156 158 V208" stroke="#101820" stroke-opacity="0.35" stroke-width="2"/>
+  </g>
+  <text x="252" y="146" fill="#101820" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="66" font-weight="700" letter-spacing="-2.4">ParityXR</text>
+  <text x="256" y="194" fill="#3C4854" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400">Local-first XR documentation, searchable through MCP.</text>
+  <text x="256" y="238" fill="#66727E" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="0.2">MCP · SQLite FTS5 · OpenXR starter index · Apache-2.0</text>
+  <path d="M1012 86V274" stroke="#101820" stroke-opacity="0.14" stroke-width="1"/>
+  <g fill="#66727E" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13">
+    <text x="1048" y="112" fill="#1F5EFF">stdio</text>
+    <text x="1048" y="138">JSON-RPC on stdin/stdout</text>
+    <text x="1048" y="188" fill="#1F5EFF">streamable-http</text>
+    <text x="1048" y="214">127.0.0.1:8093/mcp</text>
+    <text x="1048" y="264" fill="#101820">meta / pico / openxr / android</text>
+  </g>
+</svg>

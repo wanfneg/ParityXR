@@ -13,22 +13,33 @@ ParityXR 是标准 MCP server，不依赖特定客户端。
 ## 前置条件
 
 - Node.js 22.13 或更高版本。
-- 一个 ParityXR SQLite 索引。仓库不随附索引。
+- 不需要自备索引：源码检出和 npm 包都包含 `data/openxr-starter.sqlite`
+  （1 篇文档，官方 OpenXR API Reference Pages，CC-BY-4.0）。
+- 如需 Meta、PICO、Android 或完整语料，用 `--index` 或 `PARITYXR_INDEX` 指向
+  完整索引。
 
-快速试用可先构建合成 fixture（仅限源码检出）：
+用随包起始索引快速验证：
+
+```bash
+node knowledge/search.mjs --index data/openxr-starter.sqlite "xrCreateInstance" --limit 3
+```
+
+如需测试合成 fixture（仅限源码检出）：
 
 ```bash
 npm run build:fixture
+node knowledge/search.mjs --index test/fixtures/index.sqlite "sample fixture"
 ```
 
-真实语料请用自己的清单和语料构建索引：
+真实完整语料请用自己的清单和语料构建索引：
 
 ```bash
 node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>
 ```
 
-索引路径可用 `--index` 或 `PARITYXR_INDEX` 指定。默认是 server 入口旁边的
-`knowledge/index.sqlite`。
+索引路径可用 `--index` 或 `PARITYXR_INDEX` 指定。两者都没有时，server 会优先
+使用 `knowledge/index.sqlite`；不存在则使用随包的
+`data/openxr-starter.sqlite`。
 
 ## 工具名
 
@@ -61,10 +72,7 @@ docs_stats
   "mcpServers": {
     "parityxr": {
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -81,10 +89,7 @@ docs_stats
   "mcpServers": {
     "parityxr": {
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -100,10 +105,7 @@ docs_stats
     "parityxr": {
       "type": "stdio",
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -114,8 +116,10 @@ docs_stats
 ```text
 command: node
 args:    ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
-env:     PARITYXR_INDEX=/absolute/path/to/ParityXR/test/fixtures/index.sqlite
 ```
+
+未设置 `PARITYXR_INDEX` 时使用随包的 OpenXR 起始索引；需要完整本地语料时再
+添加 `PARITYXR_INDEX=/absolute/path/to/index.sqlite`。
 
 server 从 stdin 读取按行分隔的 JSON-RPC，把响应写到 stdout，诊断信息写到
 stderr。
@@ -125,15 +129,16 @@ stderr。
 本地测试可不设 token，仅绑定回环：
 
 ```bash
-node knowledge/http-server.mjs --index test/fixtures/index.sqlite --port 8093
+node knowledge/http-server.mjs --port 8093
 ```
+
+未设置 `PARITYXR_INDEX` 时使用随包的 OpenXR 起始索引。
 
 带 Bearer token：
 
 PowerShell：
 
 ```powershell
-$env:PARITYXR_INDEX = "test/fixtures/index.sqlite"
 $env:PARITYXR_AUTH_TOKEN = "replace-with-a-secret"
 node knowledge/http-server.mjs --port 8093
 ```
@@ -141,7 +146,6 @@ node knowledge/http-server.mjs --port 8093
 bash/zsh：
 
 ```bash
-PARITYXR_INDEX=test/fixtures/index.sqlite \
 PARITYXR_AUTH_TOKEN=replace-with-a-secret \
 node knowledge/http-server.mjs --port 8093
 ```
@@ -218,7 +222,21 @@ fold --config fold.knowledge.json --port 8080
 
 ## npm 包
 
-npm 包已准备好发布，但尚未上架。首次发布后，stdio 配置可以写成：
+包内含 OpenXR 起始索引，因此 stdio 入口安装后即可搜索 OpenXR。只有需要完整本地
+语料时才设置 `PARITYXR_INDEX`。
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "command": "npx",
+      "args": ["-y", "parityxr"]
+    }
+  }
+}
+```
+
+使用完整索引时：
 
 ```json
 {
@@ -233,9 +251,6 @@ npm 包已准备好发布，但尚未上架。首次发布后，stdio 配置可�
   }
 }
 ```
-
-包不包含索引。请把 `PARITYXR_INDEX`（或 `--index`）指向你自己构建或另行获取的
-索引。
 
 ## 安全提示
 

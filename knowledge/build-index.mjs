@@ -14,6 +14,7 @@ const HELP = [
   "                      Default: all knowledge/manifest*.jsonl files.",
   "  --out <path>        Output database. Default: knowledge/index.sqlite.",
   "  --summary <path>    Output summary JSON. Default: knowledge/index.json.",
+  "  --tokenizer <name>  FTS5 tokenizer: trigram (default) or unicode61.",
   "  --help, -h          Show this help.",
   "  --version, -V       Show the ParityXR version.",
 ].join("\n");
@@ -85,6 +86,10 @@ function main() {
 
   const dbPath = path.resolve(args.out || "knowledge/index.sqlite");
   const summaryPath = path.resolve(args.summary || "knowledge/index.json");
+  const requestedTokenizer = args.tokenizer ? String(args.tokenizer) : "trigram";
+  if (!["trigram", "unicode61"].includes(requestedTokenizer)) {
+    throw new Error("Unsupported tokenizer: " + requestedTokenizer);
+  }
   mkdirSync(path.dirname(dbPath), { recursive: true });
   mkdirSync(path.dirname(summaryPath), { recursive: true });
 
@@ -95,11 +100,15 @@ function main() {
   db.exec("DROP TABLE IF EXISTS docs");
   db.exec("PRAGMA synchronous=NORMAL");
   db.exec("CREATE TABLE docs (id TEXT PRIMARY KEY, source TEXT, namespace TEXT, engine TEXT, url TEXT, path TEXT, title TEXT, version TEXT, updated_at TEXT, fetched_at TEXT, chars INTEGER, hash TEXT, file TEXT, body TEXT)");
-  let tokenizer = "trigram";
-  try {
-    db.exec("CREATE VIRTUAL TABLE docs_fts USING fts5(id UNINDEXED, title, body, tokenize='trigram')");
-  } catch (error) {
-    tokenizer = "unicode61";
+  let tokenizer = requestedTokenizer;
+  if (requestedTokenizer === "trigram") {
+    try {
+      db.exec("CREATE VIRTUAL TABLE docs_fts USING fts5(id UNINDEXED, title, body, tokenize='trigram')");
+    } catch (error) {
+      tokenizer = "unicode61";
+      db.exec("CREATE VIRTUAL TABLE docs_fts USING fts5(id UNINDEXED, title, body, tokenize='unicode61')");
+    }
+  } else {
     db.exec("CREATE VIRTUAL TABLE docs_fts USING fts5(id UNINDEXED, title, body, tokenize='unicode61')");
   }
   db.exec("CREATE INDEX idx_docs_namespace ON docs(namespace)");

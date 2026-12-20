@@ -13,22 +13,34 @@ There are three connection paths:
 ## Prerequisites
 
 - Node.js 22.13 or newer.
-- A ParityXR SQLite index. The repository does not ship one.
+- No index is required for the bundled OpenXR starter. The source checkout and
+  the npm package include `data/openxr-starter.sqlite` (one document, the
+  official OpenXR API Reference Pages, CC-BY-4.0).
+- For Meta, PICO, Android, or the full corpus, provide a full index with
+  `--index` or `PARITYXR_INDEX`.
 
-Build the synthetic fixture for a quick test (source checkout only):
+Quick check with the bundled starter:
+
+```bash
+node knowledge/search.mjs --index data/openxr-starter.sqlite "xrCreateInstance" --limit 3
+```
+
+To test the synthetic fixture instead (source checkout only):
 
 ```bash
 npm run build:fixture
+node knowledge/search.mjs --index test/fixtures/index.sqlite "sample fixture"
 ```
 
-For a real corpus, build an index from your own manifest and corpus:
+For a real full corpus, build an index from your own manifest and corpus:
 
 ```bash
 node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>
 ```
 
-The index path can be provided with `--index` or `PARITYXR_INDEX`. The default is
-`knowledge/index.sqlite` next to the server entry point.
+The index path can be provided with `--index` or `PARITYXR_INDEX`. Without
+either, the server uses `knowledge/index.sqlite` if present; otherwise it uses
+the bundled `data/openxr-starter.sqlite`.
 
 ## Tool names
 
@@ -62,10 +74,7 @@ Configuration file:
   "mcpServers": {
     "parityxr": {
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -82,10 +91,7 @@ Project-level `.cursor/mcp.json`:
   "mcpServers": {
     "parityxr": {
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -101,10 +107,7 @@ Project-level `.vscode/mcp.json` uses a `servers` object:
     "parityxr": {
       "type": "stdio",
       "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"],
-      "env": {
-        "PARITYXR_INDEX": "/absolute/path/to/ParityXR/test/fixtures/index.sqlite"
-      }
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
     }
   }
 }
@@ -115,8 +118,10 @@ Project-level `.vscode/mcp.json` uses a `servers` object:
 ```text
 command: node
 args:    ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
-env:     PARITYXR_INDEX=/absolute/path/to/ParityXR/test/fixtures/index.sqlite
 ```
+
+Without `PARITYXR_INDEX`, the bundled OpenXR starter index is used. Add
+`PARITYXR_INDEX=/absolute/path/to/index.sqlite` for a full local corpus.
 
 The server reads newline-delimited JSON-RPC from stdin and writes responses to
 stdout. It writes diagnostics to stderr.
@@ -126,15 +131,16 @@ stdout. It writes diagnostics to stderr.
 Start the server without a token on loopback (fine for local testing):
 
 ```bash
-node knowledge/http-server.mjs --index test/fixtures/index.sqlite --port 8093
+node knowledge/http-server.mjs --port 8093
 ```
+
+Without `PARITYXR_INDEX`, the bundled OpenXR starter index is used.
 
 With a bearer token:
 
 PowerShell:
 
 ```powershell
-$env:PARITYXR_INDEX = "test/fixtures/index.sqlite"
 $env:PARITYXR_AUTH_TOKEN = "replace-with-a-secret"
 node knowledge/http-server.mjs --port 8093
 ```
@@ -142,7 +148,6 @@ node knowledge/http-server.mjs --port 8093
 bash/zsh:
 
 ```bash
-PARITYXR_INDEX=test/fixtures/index.sqlite \
 PARITYXR_AUTH_TOKEN=replace-with-a-secret \
 node knowledge/http-server.mjs --port 8093
 ```
@@ -222,8 +227,22 @@ still exposes the six `vr__*` knowledge tools when those upstreams are down.
 
 ## npm package
 
-The npm package is prepared for publication but is not on npm yet. After the
-first release, the stdio entry can be configured as:
+The package includes the OpenXR starter index, so the stdio entry works
+immediately for OpenXR. Set `PARITYXR_INDEX` only when you want a full local
+corpus.
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "command": "npx",
+      "args": ["-y", "parityxr"]
+    }
+  }
+}
+```
+
+For a full index:
 
 ```json
 {
@@ -238,9 +257,6 @@ first release, the stdio entry can be configured as:
   }
 }
 ```
-
-The package does not bundle an index. Set `PARITYXR_INDEX` (or pass `--index`)
-to an index you built or obtained separately.
 
 ## Security notes
 

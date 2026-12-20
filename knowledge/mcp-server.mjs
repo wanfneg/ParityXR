@@ -4,7 +4,7 @@ import readline from "node:readline";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
+import { openIndex, defaultIndexPath, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
 const HELP = [
   "Usage: parityxr [options]",
@@ -12,7 +12,7 @@ const HELP = [
   "Start the ParityXR MCP server over stdio.",
   "",
   "Options:",
-  "  --index <path>    SQLite index to open (default: <server dir>/index.sqlite).",
+  "  --index <path>    SQLite index to open (default: knowledge/index.sqlite or the bundled OpenXR starter).",
   "  --help, -h        Show this help.",
   "  --version, -V     Show the ParityXR version.",
   "",
@@ -45,7 +45,7 @@ function resolveIndexPath() {
   const at = process.argv.indexOf("--index");
   if (at >= 0 && process.argv[at + 1]) return path.resolve(process.argv[at + 1]);
   if (process.env.PARITYXR_INDEX) return path.resolve(process.env.PARITYXR_INDEX);
-  return path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
+  return defaultIndexPath(path.dirname(fileURLToPath(import.meta.url)));
 }
 const INDEX = resolveIndexPath();
 let db;

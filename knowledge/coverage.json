@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-20T22:00:47.418Z",
+  "builtAt": "2026-12-20T23:08:35.012Z",
   "openxr": {
     "expected": 276,
     "present": 2499,
@@ -12,7 +12,10 @@
     ],
     "missingExtCount": 0,
     "missingExtSample": [],
-    "coverage": 905.4
+    "chaptersPresent": 275,
+    "chaptersExpected": 276,
+    "manPages": 2222,
+    "coverage": 99.6
   },
   "pico": {
     "present": 400,
@@ -40,11 +43,22 @@
     "present": 2209,
     "fullTree": "unknown"
   },
+  "android": {
+    "present": 4
+  },
+  "other": {
+    "present": 2,
+    "sources": [
+      "webspatial",
+      "godot-xr"
+    ]
+  },
   "github": {
     "total": 155,
     "store": 87,
     "link": 68,
-    "indexed": 155
+    "indexed": 155,
+    "contentEntries": 851
   },
   "overall": "partial",
   "note": "Counts are local corpus vs known/unknown source inventories. This is not a completeness guarantee."

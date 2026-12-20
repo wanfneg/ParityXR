@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/wanfneg/ParityXR/security/policy
+    about: Please report vulnerabilities privately; see SECURITY.md.
+  - name: Documentation
+    url: https://github.com/wanfneg/ParityXR/blob/main/docs/README.md
+    about: Client setup, configuration, tool reference, and corpus notes.

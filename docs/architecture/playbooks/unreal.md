@@ -38,7 +38,7 @@
 
 ## 必查来源
 
-- PICO 开发者平台：/document/unreal/ 及其子页（中文，默认最新 6.3.x）。
+- PICO 开发者平台：/document/unreal/ 及其子页（中文；语料包含多个版本，检索时以返回的 version 为准）。
 - Meta Quest Unreal/OpenXR 文档（meta 命名空间）。
 - Unreal Engine XR/OpenXR 官方文档。
 - 各插件的 release notes 与兼容矩阵。

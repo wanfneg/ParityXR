@@ -1,26 +1,67 @@
 {
   "name": "parityxr",
   "version": "0.1.0",
-  "private": true,
   "description": "Standard MCP service and local VR documentation knowledge base (Meta, PICO, OpenXR, Android)",
+  "license": "Apache-2.0",
+  "author": "ParityXR contributors",
+  "homepage": "https://github.com/wanfneg/ParityXR#readme",
+  "bugs": {
+    "url": "https://github.com/wanfneg/ParityXR/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vr",
+    "xr",
+    "openxr",
+    "meta-quest",
+    "pico",
+    "documentation",
+    "knowledge-base",
+    "sqlite",
+    "fts5"
+  ],
   "type": "module",
   "bin": {
-    "parityxr-mcp": "knowledge/mcp-server.mjs"
+    "parityxr": "knowledge/mcp-server.mjs",
+    "parityxr-mcp": "knowledge/mcp-server.mjs",
+    "parityxr-http": "knowledge/http-server.mjs",
+    "parityxr-index": "knowledge/build-index.mjs",
+    "parityxr-search": "knowledge/search.mjs"
   },
   "files": [
-    "knowledge/mcp-server.mjs",
-    "knowledge/lib.mjs",
+    "knowledge/*.mjs",
+    "knowledge/*.md",
     "knowledge/catalog/",
-    "docs/mcp-clients.md",
+    "knowledge/coverage.json",
+    "knowledge/integrity.json",
+    "knowledge/openxr-inventory.json",
+    "knowledge/github-repos.json",
+    "knowledge/meta-*.json",
+    "skills/",
+    "docs/",
+    "fold.config.json",
+    "fold.knowledge.json",
     "server.json",
-    "README.md"
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "NOTICE",
+    "ATTRIBUTION.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
   ],
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.13"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wanfneg/ParityXR.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "start": "node scripts/start.mjs",
@@ -28,11 +69,17 @@
     "start:knowledge": "node scripts/start-knowledge.mjs",
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
     "mcp": "node knowledge/mcp-server.mjs",
+    "start:mcp:http": "node knowledge/http-server.mjs",
+    "check": "node scripts/check-syntax.mjs && node scripts/check-links.mjs",
+    "build:fixture": "node knowledge/build-index.mjs --manifest test/fixtures/manifest.jsonl --out test/fixtures/index.sqlite --summary test/fixtures/index.json",
+    "test": "npm run check && npm run build:fixture && node scripts/test-mcp-fixture.mjs && node scripts/test-mcp-http-fixture.mjs",
+    "test:corpus": "npm run test:mcp && npm run test:mcp:http && npm run test:mcp:sdk && npm run test:mcp:sdk:http",
     "test:mcp": "node scripts/test-mcp-stdio.mjs",
     "test:mcp:http": "node scripts/test-mcp-http.mjs",
     "test:mcp:sdk": "node scripts/test-mcp-sdk.mjs",
     "test:mcp:sdk:http": "node scripts/test-mcp-sdk-http.mjs",
-    "start:mcp:http": "node knowledge/http-server.mjs"
+    "verify:distribution": "node scripts/verify-distribution.mjs",
+    "prepublishOnly": "npm test && npm run verify:distribution"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

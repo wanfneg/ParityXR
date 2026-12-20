@@ -128,7 +128,8 @@ function saveLinkStub(repo) {
     "License: " + (repo.license_detected || repo.license_spdx || "unknown") + " — " + (repo.license_evidence || ""),
     "Repository: " + repo.html_url,
     "",
-    "The license does not permit local content storage. Open the repository URL for the official source.",
+    "Link-only by ParityXR policy. See the upstream license: " + (repo.license_text_url || repo.html_url) + ".",
+    "Open the repository URL for the official source.",
   ].join("\n");
   const entry = {
     id: "github:" + repo.full_name + ":README",

@@ -13,7 +13,7 @@
 
 ## 项目证据（已复核）
 
-- VRFunScriptCast · docs/platform/PICO-启动崩溃-根因与修复.md:44-90：
+- <external-verification-repo> · docs/platform/PICO-启动崩溃-根因与修复.md:44-90：
   - malloc 后只写 type → next 为垃圾；
   - 故障地址呈 ASCII 日志片段；
   - 改用 calloc 修复。

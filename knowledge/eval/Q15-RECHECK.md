@@ -27,4 +27,4 @@ audit 已改为：可引用官方成对声明与 Passthrough/Hand Tracking 的�
 
 ## 项目证据复核
 
-2026-12-04 已只读复核 VRFunScriptCast：AndroidManifest.xml:12-23 存在（uses-feature:20、uses-permission:23）；仓库内没有原始 skipping extension 日志，只有注释与构建产物，因此该日志仍不能作为官方结论。
+2026-12-04 已只读复核 <external-verification-repo>：AndroidManifest.xml:12-23 存在（uses-feature:20、uses-permission:23）；仓库内没有原始 skipping extension 日志，只有注释与构建产物，因此该日志仍不能作为官方结论。

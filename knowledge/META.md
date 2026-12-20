@@ -1,5 +1,8 @@
 # Meta 文档源计划
 
+> **历史抓取日志（2026-12-04）。** 阶段数字可能已过期；当前 Meta 入库量以
+> [README.md](README.md) 和 [coverage.json](coverage.json) 为准。
+>
 > 2026-12-04。Meta 文档站入口探测记录。
 
 ## 入口
@@ -63,7 +66,7 @@
 - 原因：并发 5 个 headless Chrome 抓 Meta 时出现连接重置/超时，疑似限流。
 - 计划：等 meta-unity / meta-native 收尾后，单代理顺序修复 204 页，2 秒间隔；不再并发轰炸。
 
-## 最终结果（2026-12-04）
+## 阶段结果（2026-12-04，2,116 页）
 
 - Meta 文档站：2,116 页；sitemap 2,189；覆盖 96.7%。
   - unity 770 / unreal 547 / native 404 / webxr 123 / spatial 129 / android 143。
@@ -72,7 +75,7 @@
 - 剩余：Native 5 个已知 URL；sitemap-only unity 44 / unreal 26 / webxr 1 / native 2。
 - 全库索引 3,533 条；Meta namespace 2,633（含 GitHub meta 517）。
 
-## 最终结果（2026-12-04）
+## 最终结果（2026-12-04，2,209 页）
 
 - Meta 文档站：2,209 页；sitemap 2,189 全覆盖，另有 20 个额外 URL。
 - 分布：unity 822 / unreal 575 / native 416 / webxr 124 / spatial 129 / android 143。

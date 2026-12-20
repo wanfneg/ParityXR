@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/start-knowledge.mjs - start the local knowledge HTTP MCP + fold gateway.
+import { existsSync } from "node:fs";
 import path from "node:path";
 import {
   assertFoldGateway,
@@ -26,9 +27,18 @@ const HELP = [
   "  --gateway-port <port>    fold port (default: 8080)",
   "  --knowledge-port <port>  knowledge HTTP MCP port (default: 8093)",
   "  --config <path>          fold config (default: fold.config.json)",
-  "  --fold-bin <path>        fold binary (default: bin/fold.exe)",
+  "  --fold-bin <path>        fold binary (default: bin/fold.exe on Windows, bin/fold elsewhere)",
   "  --help                   show this help",
 ].join("\n");
+
+const DEFAULT_FOLD_NAME = process.platform === "win32" ? "bin/fold.exe" : "bin/fold";
+
+function resolveBinary(value) {
+  if (path.isAbsolute(value)) return value;
+  const local = path.resolve(ROOT, value);
+  if (existsSync(local) || value.includes("/") || value.includes("\\")) return local;
+  return value;
+}
 
 function argValue(argv, name, fallback) {
   const i = argv.indexOf(name);
@@ -41,7 +51,7 @@ async function main() {
   const gatewayPort = Number(argValue(argv, "--gateway-port", "8080"));
   const knowledgePort = Number(argValue(argv, "--knowledge-port", "8093"));
   const configPath = path.resolve(ROOT, argValue(argv, "--config", "fold.config.json"));
-  const foldBin = path.resolve(ROOT, argValue(argv, "--fold-bin", "bin/fold.exe"));
+  const foldBin = resolveBinary(argValue(argv, "--fold-bin", DEFAULT_FOLD_NAME));
   const gatewayBase = "http://127.0.0.1:" + gatewayPort;
   const knowledgeBase = "http://127.0.0.1:" + knowledgePort;
   const logDir = path.join(ROOT, ".run", "logs");
@@ -80,7 +90,10 @@ async function main() {
     log("starting knowledge HTTP MCP :" + knowledgePort);
     const knowledgeLog = path.join(logDir, "knowledge-http.log");
     const knowledge = spawnLogged(process.execPath, ["knowledge/http-server.mjs"], knowledgeLog, {
-      env: Object.assign({}, process.env, { KNOWLEDGE_PORT: String(knowledgePort) }),
+      env: Object.assign({}, process.env, {
+        KNOWLEDGE_PORT: String(knowledgePort),
+        PARITYXR_PORT: String(knowledgePort),
+      }),
     });
     children.push(knowledge.child);
     watch("knowledge HTTP MCP", knowledge.child);

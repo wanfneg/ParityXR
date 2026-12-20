@@ -1,8 +1,8 @@
 # Q1–Q18 全量复跑验收报告（ACCEPTANCE）
 
-- 验收对象：ParityXR 本地知识库（knowledge MCP 六工具）对 `.run/vr-project-audit.md` §6 十八道题的支撑能力
+- 验收对象：ParityXR 本地知识库（knowledge MCP 六工具）对 `<local-audit-artifact>` §6 十八道题的支撑能力
 - 复跑日期：2026-12-04
-- 依据文件：`knowledge/eval/Q1-Q18.md`（答案集）、`.run/vr-project-audit.md`（题面与验收要点）
+- 依据文件：`knowledge/eval/Q1-Q18.md`（答案集）、`<local-audit-artifact>`（题面与验收要点）
 - 写入范围：**仅本文件**。未修改 corpus / index / manifest / coverage，未重跑爬虫，未改动任何 MCP 服务
 - 语料基线（`docs_stats` 实测）：total **3626**；meta **2726** / pico **624** / openxr **276**；openxr 版本 **1.1.65**
 - 补源后 Q17/Q18 见 `Q17-Q18-RECHECK.md`（均 pass）；本文件保留当时 partial 结论。
@@ -22,7 +22,7 @@
 
 **coverage**：yes（验收点均有本地原文）/ partial（主结论有，外围缺）/ no（本地无来源）
 
-**项目证据口径**：`app/`、`vr_*.c`、`docs/` 均位于 **E:\Development\VRFunScriptCast（外部仓库，未在本工作区复核）**，本文只转述 `.run/vr-project-audit.md` 行号，不把「本工作区读不到 app/」当作知识库错误。
+**项目证据口径**：`app/`、`vr_*.c`、`docs/` 均位于 **<external-verification-repo>（外部仓库，未在本工作区复核）**，本文只转述 `<local-audit-artifact>` 行号，不把「本工作区读不到 app/」当作知识库错误。
 
 ---
 
@@ -286,7 +286,7 @@
 
 ### 2.4 只是项目证据、本工作区无法复核
 
-外部仓库 `E:\Development\VRFunScriptCast`，以下结论**只能引用审计行号，不能当官方依据**：
+外部仓库 `<external-verification-repo>`，以下结论**只能引用审计行号，不能当官方依据**：
 
 | 题 | 项目侧断言 | 审计指向 |
 |---|---|---|
@@ -318,4 +318,4 @@
 
 - 未修改 `knowledge/corpus/**`、索引、`manifest*.jsonl`、`coverage*`；未重跑爬虫；未重启任何 MCP 服务
 - 未使用 web 抓取补内容（未入库链接一律标注「未作为答案依据」）
-- 未运行构建/单测/设备命令；项目证据全部来自 `.run/vr-project-audit.md` 的转述
+- 未运行构建/单测/设备命令；项目证据全部来自 `<local-audit-artifact>` 的转述

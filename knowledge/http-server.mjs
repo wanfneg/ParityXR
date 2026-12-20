@@ -1,35 +1,87 @@
 #!/usr/bin/env node
 // knowledge/http-server.mjs - MCP Streamable HTTP server for the local VR corpus.
 import http from "node:http";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
+const HELP = [
+  "Usage: parityxr-http [options]",
+  "",
+  "Start the ParityXR MCP server over Streamable HTTP.",
+  "",
+  "Options:",
+  "  --index <path>    SQLite index to open (default: <server dir>/index.sqlite).",
+  "  --port <port>     Listen port (default: PARITYXR_PORT, KNOWLEDGE_PORT, or 8093).",
+  "  --help, -h        Show this help.",
+  "  --version, -V     Show the ParityXR version.",
+  "",
+  "Environment:",
+  "  PARITYXR_INDEX          Index path when --index is not provided.",
+  "  PARITYXR_HOST           Bind address (default: 127.0.0.1).",
+  "  PARITYXR_PORT           Listen port (takes precedence over KNOWLEDGE_PORT).",
+  "  PARITYXR_AUTH_TOKEN     Optional bearer token for POST /mcp only.",
+  "  PARITYXR_CORS_ORIGIN    Optional CORS response origin.",
+  "  PARITYXR_MAX_BODY_BYTES Request body limit (default: 8388608).",
+  "",
+  "The repository does not bundle an index. Build one with:",
+  "  node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>",
+].join("\n");
+
+function packageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    return pkg.version || "0.0.0";
+  } catch (error) {
+    return "0.0.0";
+  }
+}
+
+function argValue(name) {
+  const eq = process.argv.find((a) => a.startsWith("--" + name + "="));
+  if (eq) return eq.slice(name.length + 3);
+  const at = process.argv.indexOf("--" + name);
+  if (at >= 0 && process.argv[at + 1] && !process.argv[at + 1].startsWith("--")) return process.argv[at + 1];
+  return undefined;
+}
+
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes("--help") || rawArgs.includes("-h")) { console.log(HELP); process.exit(0); }
+if (rawArgs.includes("--version") || rawArgs.includes("-V")) { console.log(packageVersion()); process.exit(0); }
+
 function resolveIndexPath() {
-  const eq = process.argv.find((a) => a.startsWith("--index="));
-  if (eq) return path.resolve(eq.slice("--index=".length));
-  const at = process.argv.indexOf("--index");
-  if (at >= 0 && process.argv[at + 1]) return path.resolve(process.argv[at + 1]);
+  const cli = argValue("index");
+  if (cli) return path.resolve(cli);
   if (process.env.PARITYXR_INDEX) return path.resolve(process.env.PARITYXR_INDEX);
   return path.join(path.dirname(fileURLToPath(import.meta.url)), "index.sqlite");
 }
 const INDEX = resolveIndexPath();
-const db = openIndex(INDEX);
-const PORT = Number(process.env.PARITYXR_PORT || process.env.KNOWLEDGE_PORT || 8093);
+let db;
+try { db = openIndex(INDEX); }
+catch (error) { console.error("parityxr-http: " + error.message); process.exit(1); }
+const PORT = Number(argValue("port") || process.env.PARITYXR_PORT || process.env.KNOWLEDGE_PORT || 8093);
 const HOST = process.env.PARITYXR_HOST || process.env.KNOWLEDGE_HOST || "127.0.0.1";
 const AUTH_TOKEN = process.env.PARITYXR_AUTH_TOKEN || "";
 const CORS_ORIGIN = process.env.PARITYXR_CORS_ORIGIN || "";
 const MAX_BODY = Number(process.env.PARITYXR_MAX_BODY_BYTES || 8 * 1024 * 1024);
 const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_NAME = "parityxr-knowledge";
-const SERVER_VERSION = "0.1.0";
+const SERVER_NAME = "parityxr";
+const SERVER_VERSION = packageVersion();
 const sessions = new Set();
+
+function authorized(req) {
+  if (!AUTH_TOKEN) return true;
+  const provided = Buffer.from(req.headers.authorization || "");
+  const expected = Buffer.from("Bearer " + AUTH_TOKEN);
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
 
 const searchProps = {
   query: { type: "string", description: "Natural-language or API query." },
   engine: { type: "string", description: "Optional engine filter: native, unity, unreal, spatial, pico-cli, spec." },
-  version: { type: "string", description: "Optional documentation version filter, e.g. 6.3.x or 1.1.65." },
+  version: { type: "string", description: "Optional exact documentation version filter." },
   limit: { type: "integer", minimum: 1, maximum: 20, description: "Max results (default 8)." },
 };
 const searchSchema = { type: "object", properties: searchProps, required: ["query"] };
@@ -135,10 +187,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && url.pathname === "/health") {
-      return sendJson(res, 200, { status: "ok", service: "parityxr-knowledge", docs: stats(db).total, version: SERVER_VERSION });
+      return sendJson(res, 200, { status: "ok", service: "parityxr", docs: stats(db).total, version: SERVER_VERSION });
     }
     if (url.pathname !== "/mcp") return sendJson(res, 404, { error: "not found" });
-    if (AUTH_TOKEN && (req.headers.authorization || "") !== "Bearer " + AUTH_TOKEN) {
+    if (!authorized(req)) {
       return sendJson(res, 401, { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } });
     }
     if (req.method === "DELETE") { res.writeHead(200); res.end(); return; }
@@ -158,12 +210,15 @@ const server = http.createServer(async (req, res) => {
     if (!response) { res.writeHead(202, { "mcp-session-id": session }); res.end(); return; }
     return sendJson(res, 200, response, session);
   } catch (error) {
+    if (String(error.message || error) === "Request too large") {
+      return sendJson(res, 413, { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request too large" } });
+    }
     return sendJson(res, 500, { jsonrpc: "2.0", id: null, error: { code: -32603, message: String(error.message || error) } });
   }
 });
 
 server.listen(PORT, HOST, () => {
-  console.error("parityxr-knowledge HTTP MCP on http://" + HOST + ":" + PORT + "/mcp (" + stats(db).total + " docs)");
+  console.error("parityxr HTTP MCP on http://" + HOST + ":" + PORT + "/mcp (" + stats(db).total + " docs)");
 });
 
 function close() {

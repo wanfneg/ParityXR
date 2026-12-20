@@ -1,6 +1,24 @@
 #!/usr/bin/env node
 // knowledge/search.mjs - query the local FTS5 index.
-import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
+import { readFileSync } from "node:fs";
+import { openIndex, searchDocs, stats } from "./lib.mjs";
+
+const HELP = [
+  "Usage: parityxr-search [options] <query>",
+  "",
+  "Query a ParityXR SQLite FTS5 index.",
+  "",
+  "Options:",
+  "  --index <path>       Index path (default: PARITYXR_INDEX or knowledge/index.sqlite).",
+  "  --namespace <name>   meta, pico, openxr, or android.",
+  "  --engine <name>      Exact engine filter.",
+  "  --version <value>    Exact version filter.",
+  "  --limit <n>          Max results, 1-20 (default: 8).",
+  "  --json               Print JSON instead of a text summary.",
+  "  --stats              Print corpus counts instead of searching.",
+  "  --help, -h           Show this help.",
+  "  -V                   Show the ParityXR version.",
+].join("\n");
 
 function parseArgs(argv) {
   const out = { _: [] };
@@ -15,7 +33,20 @@ function parseArgs(argv) {
   return out;
 }
 
-const args = parseArgs(process.argv.slice(2));
+function packageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    return pkg.version || "0.0.0";
+  } catch (error) {
+    return "0.0.0";
+  }
+}
+
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes("--help") || rawArgs.includes("-h")) { console.log(HELP); process.exit(0); }
+if (rawArgs.includes("-V")) { console.log(packageVersion()); process.exit(0); }
+
+const args = parseArgs(rawArgs);
 const db = openIndex(args.index);
 if (args.stats || args._.length === 0) {
   console.log(JSON.stringify(stats(db), null, 2));

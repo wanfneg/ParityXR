@@ -1,5 +1,9 @@
 # AGENTS.md — ParityXR
 
+> This file is the AI-agent playbook for this repository. Human contributors
+> should start with [CONTRIBUTING.md](CONTRIBUTING.md). Public product
+> documentation starts at [README.md](README.md) and [docs/README.md](docs/README.md).
+
 > **ParityXR** · 对等 XR 文档检索网关（Parity XR Documentation Gateway）
 > 薄 MCP 网关 + 本地知识底座；联邦 **Meta × PICO** 双平台文档上游，PC VR 后置、OpenXR 标准文档先行。
 
@@ -9,7 +13,7 @@
 
 ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数据服务器。
 
-- **它是每个后端上游的 client，同时是宿主（DSH）的 server。**
+- **它是每个后端上游的 client，同时是 MCP 宿主（DSH 或其他客户端）的 server。**
 - 职责边界：**联邦、命名空间隔离、路由、健康检查、审计**。
 - **知识底座**：本地文档语料与架构决策是独立服务/上游，网关不承载内容索引。
 - 文档内容由官方 MCP 服务器（`metavr`、`pico-cli` 知识 MCP）与本地知识服务提供；网关只做治理。
@@ -72,9 +76,9 @@ ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数�
 ### 3.1 命名空间契约
 
 - 任何新增上游**必须声明 namespace**。
-- 工具名统一 `{namespace}__{name}`。
+- 经 fold 时工具名统一 `{namespace}__{name}`；直连 knowledge server 时工具不带前缀。
 - `meta` 与 `pico` **平级**，不设默认优先。
-- `vr` 预留给跨平台架构/决策工具；`openxr` 预留给 Khronos OpenXR 标准文档；两者与 `meta` / `pico` 平级，不混用。
+- `vr` 是 fold 中承载本地知识服务的命名空间（`vr__docs_search` 等）；`openxr` 是知识条目内部的数据命名空间；两者与 `meta` / `pico` 平级，不混用。
 
 ### 3.2 检索工作流
 
@@ -95,7 +99,7 @@ ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数�
 
 ### 3.5 架构边界
 
-- **DSH 侧只连一个端点**（`/mcp`）。
+- **宿主侧只连一个端点**（`/mcp`）。
 - 新增上游在 **fold 侧**完成，DSH 的 `cordis.patch.yml` **不因新增上游而改动**。
 - 网关做治理，不做内容；文档解析、分块、索引由独立的本地知识服务/上游承担，不在网关进程内。
 
@@ -110,8 +114,11 @@ ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数�
 
 ### 4.1 启动顺序
 
+> Windows 当前没有可用的 `fold-stdio` 构建。以下 shim 路径仅适用于具备该二进制
+> 的环境；Windows 优先使用 4.1.1 的直连 stdio/HTTP 路径。
+
 ```bash
-# 1. 两个 stdio shim
+# 1. 两个 stdio shim（可选，依赖 fold-stdio）
 fold-stdio --port 8091 -- npx -y metavr mcp server
 fold-stdio --port 8092 -- pico-cli knowledge server
 
@@ -131,7 +138,10 @@ node scripts/start-knowledge.mjs
 node scripts/verify-knowledge.mjs
 ```
 
-knowledge HTTP MCP 8093 + fold 8080；DSH 侧工具 `vr__*`。Meta/PICO shim 未起时 health=degraded，但知识工具可用。
+knowledge HTTP MCP 8093 + fold 8080；需要 `bin/fold.exe`（不入库）。直连 stdio
+不需要 fold：`node knowledge/mcp-server.mjs --index <index.sqlite>`。经 fold 时
+工具为 `vr__*`；直连时工具不带前缀，`serverInfo.name` 为 `parityxr`。Meta/PICO
+shim 未起时 health=degraded，但知识工具可用。
 
 ### 4.2 配置模板
 
@@ -140,6 +150,7 @@ knowledge HTTP MCP 8093 + fold 8080；DSH 侧工具 `vr__*`。Meta/PICO shim 未
 ```json
 {
   "upstreams": [
+    { "id": "knowledge", "url": "http://127.0.0.1:8093/mcp", "namespace": "vr" },
     { "id": "meta-docs", "url": "http://127.0.0.1:8091/mcp", "namespace": "meta" },
     { "id": "pico-docs", "url": "http://127.0.0.1:8092/mcp", "namespace": "pico" }
   ]
@@ -180,7 +191,7 @@ knowledge HTTP MCP 8093 + fold 8080；DSH 侧工具 `vr__*`。Meta/PICO shim 未
 | 症状             | 优先排查                                                           |
 | ---------------- | ------------------------------------------------------------------ |
 | fold 启动失败    | `fold --validate --config fold.config.json`                        |
-| 工具列表为空     | 先确认 `fold-stdio` 端口可连接；shim 不在线则不产生工具            |
+| 工具列表为空     | 先确认 knowledge HTTP 8093 是否在线；`vr__*` 不依赖 shim。`meta__*` / `pico__*` 才需要 `fold-stdio` 端口可连接 |
 | 单个上游工具缺失 | 对应 `fold-stdio` 进程是否存活；`metavr` / `pico-cli` 能否独立运行 |
 | DSH 连不上       | `transport: streamable-http`、`url` 以 `/mcp` 结尾、DSH 已重启     |
 | PICO 版本错配    | `pico-cli knowledge use <版本>` 固定项目 SDK 版本                  |

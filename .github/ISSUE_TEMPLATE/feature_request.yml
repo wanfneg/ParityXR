@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a capability or improvement
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first. Proposals that add upstream documentation
+        bodies should read ATTRIBUTION.md and CONTRIBUTING.md first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is missing or painful?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or API you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - search / index
+        - MCP tools
+        - stdio transport
+        - HTTP transport
+        - gateway / federation
+        - corpus tooling
+        - packaging / Docker
+        - documentation
+        - other
+    validations:
+      required: true
+  - type: checkboxes
+    id: licensing
+    attributes:
+      label: Data and licensing
+      options:
+        - label: This request does not require committing upstream documentation bodies.
+          required: true

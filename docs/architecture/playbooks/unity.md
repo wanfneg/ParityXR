@@ -40,7 +40,7 @@
 
 ## 必查来源
 
-- PICO 开发者平台：/document/pico-unity-quickstart/ 及其下的 OpenXR / PICO XR / Spatial 指南（中文，默认最新 6.3.x）。
+- PICO 开发者平台：/document/pico-unity-quickstart/ 及其下的 OpenXR / PICO XR / Spatial 指南（中文；语料包含多个版本，检索时以返回的 version 为准）。
 - Meta Quest Unity/OpenXR 文档（meta 命名空间）。
 - Unity XR/OpenXR 官方文档。
 - 各 SDK 的 release notes 与兼容矩阵。

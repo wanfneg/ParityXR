@@ -38,7 +38,8 @@ description: "Guide a new VR project from idea to a cited architecture decision 
 
 ### 2. 能力与候选
 
-- 优先调用 vr__capabilities / vr__docs_search / vr__docs_fetch。
+- 优先调用 `vr__docs_search` / `vr__docs_fetch`（经 fold）或直连的 `docs_search` / `docs_fetch`。
+- `vr__capabilities` / `vr__architect` / `vr__migration` 目前是规划中的工具，尚未实现；不要假装调用。
 - 工具不可用时，明确说“知识服务未接入”，退回 meta__ / pico__ / openxr__ 或官方网页；不要假装调用。
 - 候选至少覆盖：OpenXR native、Unity、Unreal；按需加 PICO Spatial、WebSpatial、Godot。
 - 每个候选写：适用理由、主要风险、迁移成本、需要的官方来源。
@@ -67,18 +68,18 @@ ADR 接受后，才进入 API 签名、示例、构建步骤的检索。实现�
 
 ## 工具契约（计划）
 
-- vr__capabilities(profile)：平台 × 引擎 × 能力矩阵
-- vr__architect(profile)：候选架构与决策建议
-- vr__docs_search(query, platform, engine, version)
-- vr__docs_fetch(id)
-- vr__migration(from, to)
-- vr__checklist(phase)
+- vr__capabilities(profile)：平台 × 引擎 × 能力矩阵（规划中）
+- vr__architect(profile)：候选架构与决策建议（规划中）
+- vr__docs_search(query, namespace, engine, version, limit)
+- vr__docs_fetch(key)
+- vr__migration(from, to)（规划中）
+- vr__checklist(phase)（规划中）
 
 这些工具尚未实现时，不要编造返回结果；用现有文档工具或官方网页，并标注“待知识服务接入”。
 
 ## 版本规则
 
-- PICO 文档默认抓最新 6.3.x；项目已锁 SDK 版本时，以项目版本为准。
+- PICO 文档语料包含多个版本；项目已锁 SDK 版本时，以项目版本为准，检索时以返回的 version 为准。
 - OpenXR 标准文档归 openxr 命名空间；PICO/Meta 特有行为归各自命名空间。
 - PCVR 仍后置；intake 可以问，但当前不假装支持 PCVR 运行时。
 

@@ -44,9 +44,9 @@ try {
   github.store = g.repos.filter((r) => r.license_mode === "store").length;
   github.link = g.repos.filter((r) => r.license_mode === "link").length;
   github.indexed = new Set(entries.filter((e) => e.source === "github").map((e) => e.repo)).size;
-  github.contentEntries = githubEntries.length;
 } catch (error) { /* inventory absent */ }
 const githubEntries = entries.filter((e) => e.source === "github");
+github.contentEntries = githubEntries.length;
 const openxrEntries = entries.filter((e) => e.source === "khronos");
 const picoEntries = entries.filter((e) => e.source === "pico");
 const metaEntries = entries.filter((e) => e.source === "meta");
@@ -66,7 +66,10 @@ if (Array.isArray(inv)) {
   openxr.missingCore = missingCore;
   openxr.missingExtCount = missingExt.length;
   openxr.missingExtSample = missingExt.slice(0, 20);
-  openxr.coverage = Math.round((openxrEntries.length / inv.length) * 1000) / 10;
+  openxr.chaptersPresent = openxr.corePresent + openxr.extPresent;
+  openxr.chaptersExpected = openxr.coreExpected + openxr.extExpected;
+  openxr.manPages = openxrEntries.filter((e) => String(e.path || "").startsWith("man/")).length;
+  openxr.coverage = Math.round((openxr.chaptersPresent / openxr.chaptersExpected) * 1000) / 10;
 } else {
   openxr.inventoryError = inv.error;
 }
@@ -74,11 +77,15 @@ const picoByEngine = {};
 for (const e of picoEntries) picoByEngine[e.engine] = (picoByEngine[e.engine] || 0) + 1;
 const picoVersions = {};
 for (const e of picoEntries) picoVersions[e.version || "unknown"] = (picoVersions[e.version || "unknown"] || 0) + 1;
+const androidEntries = entries.filter((e) => e.namespace === "android");
+const otherEntries = entries.filter((e) => e.source === "godot-xr" || e.source === "webspatial");
 const report = {
   builtAt: new Date().toISOString(),
   openxr,
   pico: { present: picoEntries.length, byEngine: picoByEngine, versions: picoVersions, fullTree: "unknown" },
   meta: { present: metaEntries.length, fullTree: "unknown" },
+  android: { present: androidEntries.length },
+  other: { present: otherEntries.length, sources: otherEntries.map((e) => e.source) },
   github,
   overall: "partial",
   note: "Counts are local corpus vs known/unknown source inventories. This is not a completeness guarantee.",
@@ -94,9 +101,11 @@ lines.push("## 总览");
 lines.push("");
 lines.push("| 来源 | 已入库 | 已知预期 | 覆盖率 | 说明 |");
 lines.push("|---|---:|---:|---:|---|");
-lines.push("| OpenXR | " + openxr.present + " | " + (openxr.expected === null ? "未知" : openxr.expected) + " | " + (openxr.coverage === undefined ? "未知" : openxr.coverage + "%") + " | 定向抓取高风险章节/扩展 |");
+lines.push("| OpenXR chapters/extensions | " + (openxr.chaptersPresent === undefined ? openxr.present : openxr.chaptersPresent) + " | " + (openxr.chaptersExpected === undefined ? "未知" : openxr.chaptersExpected) + " | " + (openxr.coverage === undefined ? "未知" : openxr.coverage + "%") + " | 另有 " + (openxr.manPages === undefined ? "?" : openxr.manPages) + " 篇 man/ 条目 |");
 lines.push("| PICO | " + picoEntries.length + " | 未知 | 未知 | 门户文档树未完整枚举 |");
 lines.push("| Meta 文档站 | " + metaEntries.length + " | 未知 | 未知 | 已按 sitemap 抓取，见 META.md |");
+lines.push("| Android 平台 | " + androidEntries.length + " | 未知 | 未知 | 官方平台页面 |");
+lines.push("| Godot / WebSpatial | " + otherEntries.length + " | " + otherEntries.length + " | 100% | 各 1 篇外部来源 |");
 lines.push("| GitHub 仓库 | " + github.indexed + " | " + github.total + " | " + (github.total ? Math.round((github.indexed / github.total) * 1000) / 10 + "%" : "0%") + " | store " + github.store + " / link-only " + github.link + " |");
 lines.push("");
 lines.push("## OpenXR");

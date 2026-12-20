@@ -1,8 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.wanfneg/parityxr",
+  "title": "ParityXR",
   "description": "Local VR documentation MCP service for Meta, PICO, OpenXR and Android sources.",
   "version": "0.1.0",
+  "websiteUrl": "https://github.com/wanfneg/ParityXR",
   "repository": {
     "url": "https://github.com/wanfneg/ParityXR",
     "source": "github"
@@ -12,9 +14,18 @@
       "registryType": "npm",
       "identifier": "parityxr",
       "version": "0.1.0",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "PARITYXR_INDEX",
+          "description": "Absolute path to a ParityXR SQLite index. Upstream documentation is not bundled with the package.",
+          "isRequired": true,
+          "format": "filepath"
+        }
+      ]
     }
   ]
 }

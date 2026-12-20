@@ -29,4 +29,4 @@ Q1 保持 partial；这是“官方无来源”，不是抓取遗漏。
 
 ## 项目证据复核
 
-2026-12-04 已只读复核 VRFunScriptCast：vr_panel.c:1189-1202、:270-278 与 docs/platform/PICO-面板翻转-定案.md:60-81 均存在，行号一致；但项目实践不能替代 Meta 官方行序说明。
+2026-12-04 已只读复核 <external-verification-repo>：vr_panel.c:1189-1202、:270-278 与 docs/platform/PICO-面板翻转-定案.md:60-81 均存在，行号一致；但项目实践不能替代 Meta 官方行序说明。

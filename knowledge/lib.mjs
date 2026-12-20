@@ -5,7 +5,13 @@ import path from "node:path";
 
 export function openIndex(file) {
   const dbPath = path.resolve(file || "knowledge/index.sqlite");
-  if (!existsSync(dbPath)) throw new Error("Index not found: " + dbPath + " (run node knowledge/build-index.mjs)");
+  if (!existsSync(dbPath)) {
+    throw new Error(
+      "Index not found: " + dbPath + ". Set PARITYXR_INDEX to an existing index, " +
+      "or build one with `node knowledge/build-index.mjs`. " +
+      "See https://github.com/wanfneg/ParityXR#data-setup"
+    );
+  }
   return new DatabaseSync(dbPath);
 }
 
@@ -67,7 +73,7 @@ export function searchDocs(db, query, options) {
   const opts = options || {};
   const terms = queryTerms(query);
   if (!terms.length) return [];
-  const limit = Math.min(Math.max(Number(opts.limit) || 8, 1), 50);
+  const limit = Math.min(Math.max(Number(opts.limit) || 8, 1), 20);
   const { filters, params: filterParams } = baseFilters(opts);
   const filterSql = filters.length ? " AND " + filters.join(" AND ") : "";
   const select = "SELECT d.id, d.title, d.namespace, d.engine, d.version, d.url, d.path, d.updated_at, d.chars, d.body, bm25(docs_fts, 0.0, 2.0, 1.0) AS score FROM docs_fts JOIN docs d ON d.id = docs_fts.id ";

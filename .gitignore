@@ -1,7 +1,7 @@
 # Runtime state produced by scripts/start.mjs (logs, pids, generated config)
 .run/
 
-# Toolchain + binaries provisioned by scripts/setup (never committed)
+# Toolchain + binaries (never committed)
 .tools/
 bin/
 
@@ -27,4 +27,16 @@ knowledge/manifest*.jsonl
 knowledge/index.sqlite
 knowledge/index.sqlite-*
 knowledge/index.json
+
+# Local test fixture output
+test/fixtures/index.sqlite
+test/fixtures/index.sqlite-*
+test/fixtures/index.json
+
+# Packaging output
+*.tgz
+
+# Agent tool state (local only)
+.commandcode/
+
 .work/

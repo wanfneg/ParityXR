@@ -1,8 +1,12 @@
 .git
+.github
 .run
+.commandcode
 node_modules
 .tools
 bin
+test
+archive
 knowledge/corpus
 knowledge/manifest*.jsonl
 knowledge/index.sqlite*

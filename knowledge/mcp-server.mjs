@@ -1,12 +1,43 @@
 #!/usr/bin/env node
 // knowledge/mcp-server.mjs - stdio MCP server for the local VR corpus.
 import readline from "node:readline";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openIndex, searchDocs, fetchDoc, stats } from "./lib.mjs";
 
-const SERVER_NAME = "parityxr-knowledge";
-const SERVER_VERSION = "0.1.0";
+const HELP = [
+  "Usage: parityxr [options]",
+  "",
+  "Start the ParityXR MCP server over stdio.",
+  "",
+  "Options:",
+  "  --index <path>    SQLite index to open (default: <server dir>/index.sqlite).",
+  "  --help, -h        Show this help.",
+  "  --version, -V     Show the ParityXR version.",
+  "",
+  "Environment:",
+  "  PARITYXR_INDEX    Index path when --index is not provided.",
+  "",
+  "The repository does not bundle an index. Build one with:",
+  "  node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>",
+].join("\n");
+
+function packageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    return pkg.version || "0.0.0";
+  } catch (error) {
+    return "0.0.0";
+  }
+}
+
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes("--help") || rawArgs.includes("-h")) { console.log(HELP); process.exit(0); }
+if (rawArgs.includes("--version") || rawArgs.includes("-V")) { console.log(packageVersion()); process.exit(0); }
+
+const SERVER_NAME = "parityxr";
+const SERVER_VERSION = packageVersion();
 const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 function resolveIndexPath() {
   const eq = process.argv.find((a) => a.startsWith("--index="));
@@ -19,14 +50,14 @@ function resolveIndexPath() {
 const INDEX = resolveIndexPath();
 let db;
 try { db = openIndex(INDEX); }
-catch (error) { console.error("knowledge MCP: " + error.message); process.exit(1); }
+catch (error) { console.error("parityxr: " + error.message); process.exit(1); }
 
 const searchSchema = {
   type: "object",
   properties: {
     query: { type: "string", description: "Natural-language or API query." },
     engine: { type: "string", description: "Optional engine filter: native, unity, unreal, spatial, pico-cli, spec." },
-    version: { type: "string", description: "Optional documentation version filter, e.g. 6.3.x or 1.1.65." },
+    version: { type: "string", description: "Optional exact documentation version filter." },
     limit: { type: "integer", minimum: 1, maximum: 20, description: "Max results (default 8)." },
   },
   required: ["query"],

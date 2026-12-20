@@ -3,7 +3,7 @@
 ## 环境
 
 - 当前会话直连工具：`mcp__parityxr-knowledge__*`
-- `docs_stats`：total 5,854（meta 2,726 / pico 624 / openxr 2,500 / android 4）
+- `docs_stats`：total 5,962（meta 2,726 / pico 732 / openxr 2,500 / android 4）
 - 方法：`docs_search` 定位 → `docs_fetch` 读原文；未用 shell、未改 corpus/index 之外的正文。
 - 本次新增：Khronos OpenXR SDK 1.1.48 release notes（`openxr:releases/OpenXR-SDK-1.1.48`）。
 
@@ -68,7 +68,7 @@ Quest 上 BLE 扫不到设备，权限侧优先检查：
 3. APK 中未压缩 .so 做 16 KB zipalign；
 4. 构建期扫描段对齐并失败，是有效的防回退措施。
 
-项目证据仍来自 `E:\Development\VRFunScriptCast`，本工作区未读取该仓库；知识库侧结论已闭环。
+项目证据仍来自 `<external-verification-repo>`，本工作区未读取该仓库；知识库侧结论已闭环。
 
 ## 验收表
 
@@ -77,4 +77,4 @@ Quest 上 BLE 扫不到设备，权限侧优先检查：
 | Q17 | partial/low | **pass** | Android 12+/11- 权限链、maxSdkVersion、Meta COARSE/FINE、POST_NOTIFICATIONS 边界均有原文 |
 | Q18 | no/low | **pass** | Android 16 KB / p_align / zipalign + Khronos 1.1.48 release notes 均有原文 |
 
-知识库侧 Q17/Q18 关闭；项目侧实现仍建议在 VRFunScriptCast 中复核。
+知识库侧 Q17/Q18 关闭；项目侧实现仍建议在 <external-verification-repo> 中复核。

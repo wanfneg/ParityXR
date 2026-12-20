@@ -33,7 +33,7 @@
 
 ## 平台差异（案例，需官方复核）
 
-以下来自 VRFunScriptCast 的实测记录，作为“高风险差异”案例，不是通用结论：
+以下来自一个外部项目的实测记录，作为“高风险差异”案例，不是通用结论：
 
 - 合成层垂直翻转的判据可能取决于运行时长名，而不是扩展是否存在；Quest 与 PICO 可能相反。
 - 交互 profile 的归属与返回码在不同 runtime 上不同；绑定成功返回 0 不代表真正绑定。
@@ -45,7 +45,7 @@
 ## 必查来源
 
 - Khronos OpenXR Specification 与 Extension Registry（openxr 命名空间）。
-- PICO 开发者平台：/document/native/（中文，默认最新 6.3.x）。
+- PICO 开发者平台：/document/native/（中文；语料包含多个版本，检索时以返回的 version 为准）。
 - Meta Quest 原生 OpenXR 文档（meta 命名空间）。
 - 项目实际使用的 SDK/loader 版本说明。
 

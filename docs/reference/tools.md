@@ -114,7 +114,8 @@ Returns corpus counts:
 }
 ```
 
-The exact numbers depend on the index you build.
+The exact numbers depend on the index you build. A fresh install that falls back
+to the bundled OpenXR starter reports `total: 1` with namespace `openxr`.
 
 ## Search behavior
 

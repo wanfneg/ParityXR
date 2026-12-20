@@ -12,13 +12,14 @@ resolve the index in this order:
 1. `--index=<path>`
 2. `--index <path>`
 3. `PARITYXR_INDEX`
-4. `<server directory>/index.sqlite`
+4. `<server directory>/index.sqlite` if it exists
+5. `<server directory>/../data/openxr-starter.sqlite` if it exists
 
 Relative paths are resolved from the current working directory.
 
 | Variable | Default | Used by | Notes |
 |---|---|---|---|
-| `PARITYXR_INDEX` | `<server dir>/index.sqlite` | stdio + HTTP | Required in practice; the repository ships no index. |
+| `PARITYXR_INDEX` | full index if present, otherwise the bundled OpenXR starter | stdio + HTTP | Optional. Set it to a full local index for Meta/PICO/Android coverage. |
 | `PARITYXR_HOST` | `127.0.0.1` | HTTP | Bind address. |
 | `KNOWLEDGE_HOST` | `127.0.0.1` | HTTP | Fallback for `PARITYXR_HOST`. |
 | `PARITYXR_PORT` | `8093` | HTTP | Takes precedence over `KNOWLEDGE_PORT`. |
@@ -87,14 +88,14 @@ setup does not provide it.
 
 | Variable | Compose default | Notes |
 |---|---|---|
-| `PARITYXR_INDEX` | `/data/index.sqlite` | The compose file mounts `./knowledge` at `/data`. |
+| `PARITYXR_INDEX` | empty (bundled OpenXR starter) | Set to `/data/index.sqlite` and mount `./knowledge` at `/data` to use a full corpus. |
 | `PARITYXR_HOST` | `0.0.0.0` | Container bind address. The host port is published on `127.0.0.1`. |
 | `PARITYXR_PORT` | `8093` | Container port. |
 | `PARITYXR_AUTH_TOKEN` | `${PARITYXR_AUTH_TOKEN:-}` | Empty by default; set it before exposing the service. |
 | `PARITYXR_CORS_ORIGIN` | `${PARITYXR_CORS_ORIGIN:-}` | Optional. |
 
-The image does not contain an index. A plain `docker run` without a mounted index
-will exit with an index error.
+The image contains the OpenXR starter index, so it can serve OpenXR search without
+a mounted corpus. A full local index must be mounted and selected explicitly.
 
 ## Precedence and Windows notes
 

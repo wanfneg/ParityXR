@@ -1,0 +1,11 @@
+{
+  "name": "OpenXR API Reference starter index",
+  "generatedAt": "2026-12-20T23:35:53.998Z",
+  "documents": 1,
+  "documentId": "openxr:man/html/openxr.html",
+  "source": "https://registry.khronos.org/OpenXR/specs/1.1/man/html/openxr.html",
+  "license": "CC-BY-4.0",
+  "tokenizer": "unicode61",
+  "bytes": 9502720,
+  "sha256": "fc78b8f3a56a9c5368eb56e53b1238ed3049358160afdc22d39ed0bcd9dfbe29"
+}

@@ -59,6 +59,7 @@ dsh/              optional DSH client fragment
 | `npm run check` | Syntax checks and relative Markdown link checks. |
 | `npm test` | Build and test the synthetic fixture. No corpus required. |
 | `npm run build:fixture` | Rebuild `test/fixtures/index.sqlite`. |
+| `npm run build:starter` | Rebuild the redistributable OpenXR starter index (requires the full local OpenXR corpus). |
 | `npm run test:corpus` | Run the four full-corpus integration tests (requires `knowledge/index.sqlite`). |
 | `npm run mcp` | Start the stdio MCP server. |
 | `npm run start:mcp:http` | Start the HTTP MCP server. |

@@ -83,8 +83,8 @@ npm view parityxr version
 npx parityxr --help
 ```
 
-The package does not contain an index. Users must set `PARITYXR_INDEX` to an index
-they built or obtained separately.
+The package includes the single-document OpenXR starter index. Users can set
+`PARITYXR_INDEX` to a full local index for Meta/PICO/Android coverage.
 
 ## 5. MCP registry metadata
 
@@ -94,7 +94,7 @@ The registry entry declares:
 
 - npm package `parityxr`
 - stdio transport
-- required `PARITYXR_INDEX` environment variable
+- optional `PARITYXR_INDEX` environment variable for a full local index
 
 Do not announce the registry entry until the npm package is actually available.
 
@@ -119,9 +119,9 @@ Create a GitHub release for the tag. Include:
 
 ## 8. Optional Docker image
 
-The Dockerfile is an optional packaging path. It does not contain an index. If
-you publish an image, tag it with the release version and document that users
-must mount or otherwise provide an index.
+The Dockerfile is an optional packaging path. It includes the OpenXR starter
+index. If you publish an image, tag it with the release version and document how
+to mount or select a full index.
 
 ## Rollback
 

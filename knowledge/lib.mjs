@@ -3,12 +3,21 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+export function defaultIndexPath(serverDir) {
+  const local = path.join(serverDir, "index.sqlite");
+  if (existsSync(local)) return local;
+  const starter = path.resolve(serverDir, "..", "data", "openxr-starter.sqlite");
+  if (existsSync(starter)) return starter;
+  return local;
+}
+
 export function openIndex(file) {
   const dbPath = path.resolve(file || "knowledge/index.sqlite");
   if (!existsSync(dbPath)) {
     throw new Error(
       "Index not found: " + dbPath + ". Set PARITYXR_INDEX to an existing index, " +
       "or build one with `node knowledge/build-index.mjs`. " +
+      "The npm package normally includes data/openxr-starter.sqlite. " +
       "See https://github.com/wanfneg/ParityXR#data-setup"
     );
   }

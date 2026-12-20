@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   templates, and CI.
 - A synthetic fixture corpus and fixture-based MCP tests that run without the
   private documentation corpus.
+- A bundled, CC-BY-4.0 OpenXR API Reference starter index. The servers use it
+  when no full index is available, so a fresh npm install can search OpenXR
+  immediately.
 - Documentation for client setup, configuration, tools, corpus status, and
   release steps.
 

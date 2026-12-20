@@ -12,9 +12,9 @@ built locally. It is not legal advice.
 
 | Surface | Contents |
 |---|---|
-| Git repository | Source code, configuration, documentation, and metadata-only link catalog (`knowledge/catalog/`). |
-| npm package | The same project code plus documentation and the link catalog. |
-| Docker image | Runtime code only; no documentation corpus or index. |
+| Git repository | Source code, configuration, documentation, metadata-only link catalog, and the single-document OpenXR starter index. |
+| npm package | The same project code plus documentation, the link catalog, and the OpenXR starter index. |
+| Docker image | Runtime code plus the OpenXR starter index; no Meta/PICO corpus or full index. |
 | Local build | `knowledge/corpus/`, `knowledge/manifest*.jsonl`, and `knowledge/index.sqlite` are generated locally and are gitignored. |
 
 `knowledge/catalog/links.jsonl` contains URLs, titles, hashes, and indexing
@@ -25,6 +25,7 @@ metadata. It does not contain upstream document bodies.
 | Source | Local entries | License / terms as recorded in this repository | Distribution |
 |---|---:|---|---|
 | Khronos OpenXR generated man pages | 2,219 | CC-BY-4.0. The upstream notice is retained in the generated pages. | Local corpus only. |
+| Khronos OpenXR starter index (`data/openxr-starter.sqlite`) | 1 | CC-BY-4.0. Contains the official OpenXR API Reference Pages. | Bundled in the repository, npm package, and Docker image. |
 | Khronos OpenXR specification chapters and extension sources | 275 (+5 additional source pages) | Published by The Khronos Group in `KhronosGroup/OpenXR-Docs`; see the upstream repository for the exact terms. | Local corpus only. |
 | Meta Horizon OS documentation | 2,209 | Upstream terms have not been re-licensed by ParityXR. Refer to Meta's documentation terms. | Local corpus only; not redistributed. |
 | PICO developer documentation | 400 | Upstream terms have not been re-licensed by ParityXR. PICO proprietary SDKs remain link-only. | Local corpus only; not redistributed. |
@@ -46,6 +47,11 @@ The OpenXR generated man pages are:
 ParityXR converts the upstream HTML into Markdown for local indexing and removes
 navigation and page chrome. The upstream license notice is retained in the
 generated corpus.
+
+The bundled `data/openxr-starter.sqlite` is a searchable index of the official
+[OpenXR API Reference Pages](https://registry.khronos.org/OpenXR/specs/1.1/man/html/openxr.html).
+It is distributed under the same CC-BY-4.0 terms. Its provenance and SHA-256 are
+recorded in `data/openxr-starter.json`.
 
 ## GitHub repository policy
 

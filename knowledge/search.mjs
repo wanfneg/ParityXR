@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // knowledge/search.mjs - query the local FTS5 index.
 import { readFileSync } from "node:fs";
-import { openIndex, searchDocs, stats } from "./lib.mjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { openIndex, defaultIndexPath, searchDocs, stats } from "./lib.mjs";
 
 const HELP = [
   "Usage: parityxr-search [options] <query>",
@@ -47,7 +49,8 @@ if (rawArgs.includes("--help") || rawArgs.includes("-h")) { console.log(HELP); p
 if (rawArgs.includes("-V")) { console.log(packageVersion()); process.exit(0); }
 
 const args = parseArgs(rawArgs);
-const db = openIndex(args.index);
+const serverDir = path.dirname(fileURLToPath(import.meta.url));
+const db = openIndex(args.index || defaultIndexPath(serverDir));
 if (args.stats || args._.length === 0) {
   console.log(JSON.stringify(stats(db), null, 2));
   db.close();

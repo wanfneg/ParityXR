@@ -21,8 +21,8 @@
       "environmentVariables": [
         {
           "name": "PARITYXR_INDEX",
-          "description": "Absolute path to a ParityXR SQLite index. Upstream documentation is not bundled with the package.",
-          "isRequired": true,
+          "description": "Optional path to a full ParityXR SQLite index. The package includes a small OpenXR starter index when omitted.",
+          "isRequired": false,
           "format": "filepath"
         }
       ]

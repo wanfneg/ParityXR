@@ -44,6 +44,7 @@ const pkg = parseJson("package.json");
 const server = parseJson("server.json");
 parseJson("fold.config.json");
 parseJson("fold.knowledge.json");
+parseJson("data/openxr-starter.json");
 
 if (pkg) {
   if (pkg.name !== "parityxr") failures.push("package.json: name should be parityxr");

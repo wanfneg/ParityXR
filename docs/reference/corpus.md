@@ -15,6 +15,18 @@ local index.
 - Local-only artifacts: `knowledge/corpus/`, `knowledge/manifest*.jsonl`,
   `knowledge/index.sqlite`, `knowledge/index.json`
 
+## Bundled OpenXR starter
+
+`data/openxr-starter.sqlite` is the only documentation payload distributed with
+the package. It contains one document, the official
+[OpenXR API Reference Pages](https://registry.khronos.org/OpenXR/specs/1.1/man/html/openxr.html),
+under CC-BY-4.0. It is used when no full index is available, so a fresh install
+can search OpenXR immediately.
+
+The starter is **not** part of the 5,965-document snapshot below. Its provenance
+and SHA-256 are in `data/openxr-starter.json`; rebuild it with
+`npm run build:starter` when the full local corpus is present.
+
 ## Counts by source
 
 | Source | Documents |

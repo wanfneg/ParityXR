@@ -96,7 +96,7 @@ lines.push("| 来源 | 已入库 | 已知预期 | 覆盖率 | 说明 |");
 lines.push("|---|---:|---:|---:|---|");
 lines.push("| OpenXR | " + openxr.present + " | " + (openxr.expected === null ? "未知" : openxr.expected) + " | " + (openxr.coverage === undefined ? "未知" : openxr.coverage + "%") + " | 定向抓取高风险章节/扩展 |");
 lines.push("| PICO | " + picoEntries.length + " | 未知 | 未知 | 门户文档树未完整枚举 |");
-lines.push("| Meta 文档站 | " + metaEntries.length + " | 未知 | 0% | 尚未接入 |");
+lines.push("| Meta 文档站 | " + metaEntries.length + " | 未知 | 未知 | 已按 sitemap 抓取，见 META.md |");
 lines.push("| GitHub 仓库 | " + github.indexed + " | " + github.total + " | " + (github.total ? Math.round((github.indexed / github.total) * 1000) / 10 + "%" : "0%") + " | store " + github.store + " / link-only " + github.link + " |");
 lines.push("");
 lines.push("## OpenXR");

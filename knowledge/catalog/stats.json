@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-04T14:41:38.630Z",
-  "total": 5962,
+  "generatedAt": "2026-12-20T22:00:35.206Z",
+  "total": 5965,
   "byNamespace": {
     "android": 4,
     "meta": 2726,
-    "pico": 732,
+    "pico": 735,
     "openxr": 2500
   },
   "bySource": {
@@ -13,7 +13,7 @@
     "godot-xr": 1,
     "meta": 2209,
     "khronos": 2499,
-    "pico": 397,
+    "pico": 400,
     "webspatial": 1
   },
   "note": "URL/title metadata only; full text is not included and remains subject to upstream licenses."

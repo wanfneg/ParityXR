@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-04T14:41:50.351Z",
+  "builtAt": "2026-12-20T22:00:47.418Z",
   "openxr": {
     "expected": 276,
     "present": 2499,
@@ -15,19 +15,19 @@
     "coverage": 905.4
   },
   "pico": {
-    "present": 397,
+    "present": 400,
     "byEngine": {
       "native": 44,
       "unity": 63,
       "unreal": 65,
       "spatial": 154,
-      "pico-cli": 20,
+      "pico-cli": 23,
       "portal": 51
     },
     "versions": {
       "unknown": 85,
       "6.3.x": 223,
-      "latest": 22,
+      "latest": 25,
       "3.4.0": 58,
       "6.0.x": 6,
       "6.0.0": 1,

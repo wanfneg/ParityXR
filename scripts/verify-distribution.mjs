@@ -14,7 +14,8 @@ const forbidden = [
   /^knowledge\/index\.json$/,
   /^test\/fixtures\/index\.sqlite/,
   /^test\/fixtures\/index\.json$/,
-  /^\.env/,
+  /^\.env$/,
+  /^\.env\.(?!example$)/,
   /^\.commandcode\//,
 ];
 const required = [

@@ -13,11 +13,11 @@ Thin MCP gateway + local VR documentation knowledge base for DSH.
 | Source | Docs |
 |---|---:|
 | Meta Horizon OS | 2,209 |
-| PICO developer docs | 397 |
+| PICO developer docs | 400 |
 | Khronos OpenXR chapters + man pages + notes | 2,500 |
 | Android platform docs | 4 |
 | GitHub official repos | 851 entries (155 repos; 87 content / 68 link-only) |
-| Index total | 5,962 |
+| Index total | 5,965 |
 
 ## Quick start
 
@@ -79,4 +79,4 @@ Docker files are kept only as an optional Linux/CI packaging path. They are not 
 - Meta/PICO shims are optional. Gateway health is degraded when they are down; the direct stdio knowledge server does not depend on them.
 - fold-stdio currently has no working Windows build, so the full Meta/PICO shim path is unavailable; the knowledge upstream does not depend on it.
 - Corpus, coverage, license and evaluation records live in knowledge/.
-- Integrity audit: node knowledge/audit-integrity.mjs (expect 3,633 verified, 0 errors, 0 orphans).
+- Integrity audit: node knowledge/audit-integrity.mjs (expect 5,965 verified, 0 errors, 0 orphans).

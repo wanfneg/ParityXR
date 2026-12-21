@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/wanfneg/ParityXR/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wanfneg/ParityXR/ci.yml?branch=main&style=flat-square&label=CI" alt="CI 状态"></a>
+  <a href="https://www.npmjs.com/package/parityxr"><img src="https://img.shields.io/npm/v/parityxr?style=flat-square&labelColor=101820&color=1F5EFF" alt="npm 版本"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1F5EFF?style=flat-square" alt="Apache-2.0 许可证"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.13-101820?style=flat-square" alt="Node.js 22.13 或更高"></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-2026--07--28-D9902F?style=flat-square" alt="MCP 协议 2026-07-28"></a>
@@ -24,10 +25,20 @@ PICO、Khronos OpenXR、Android 的结果分别放在独立命名空间，跨平
 npm 包内含一份 **单文档 OpenXR 起始索引**（CC-BY-4.0），安装后即可搜索 OpenXR。
 完整 5,965 篇快照只在本地构建，不再分发。
 
-> **发布状态：** `0.1.0` 源码预览。npm 元数据已准备好，但 `parityxr` 尚未发布。
-> 下面的源码安装路径现在可用。
+> **发布状态：** 已发布到 npm：[`parityxr`](https://www.npmjs.com/package/parityxr)。
+> 包内含 OpenXR 起始索引；完整本地语料用 `PARITYXR_INDEX` 指定。
 
 ## 快速开始
+
+### 从 npm 安装
+
+```bash
+npx -y parityxr-search "xrCreateInstance" --limit 3
+npx -y parityxr
+```
+
+搜索命令使用随包起始索引。`npx -y parityxr` 启动 stdio MCP server。如需 Meta、
+PICO、Android 或完整快照，用 `PARITYXR_INDEX` 指向本地完整索引。
 
 ### 从源码安装
 
@@ -70,18 +81,6 @@ node knowledge/mcp-server.mjs
 
 Claude Desktop、Cursor、VS Code、直接 HTTP 和可选 `fold` 网关见
 [docs/mcp-clients.zh-CN.md](docs/mcp-clients.zh-CN.md)。
-
-### npm
-
-`0.1.0` 发布后：
-
-```bash
-npx -y parityxr-search "xrCreateInstance" --limit 3
-npx -y parityxr
-```
-
-包内含 OpenXR 起始索引。如需 Meta、PICO、Android 或完整快照，用
-`PARITYXR_INDEX` 指向本地完整索引。
 
 ## 架构
 

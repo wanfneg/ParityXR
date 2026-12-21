@@ -38,6 +38,14 @@ All notable changes to this project are documented here. The format follows
 - Link-only GitHub stubs describe the project's distribution policy rather than
   asserting an upstream license prohibition.
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+
+- The README and npm installation instructions now reflect the published
+  package.
+- Release status and npm badge are shown in both English and Chinese READMEs.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -53,5 +61,6 @@ All notable changes to this project are documented here. The format follows
   metadata-only link catalog.
 - Apache-2.0 licensing and upstream attribution documentation.
 
-[Unreleased]: https://github.com/wanfneg/ParityXR/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/wanfneg/ParityXR/releases/tag/v0.1.0
+[Unreleased]: https://github.com/wanfneg/ParityXR/commits/main
+[0.1.1]: https://www.npmjs.com/package/parityxr/v/0.1.1
+[0.1.0]: https://www.npmjs.com/package/parityxr/v/0.1.0

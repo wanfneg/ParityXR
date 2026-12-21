@@ -1,6 +1,6 @@
 {
   "name": "parityxr",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Standard MCP service and local VR documentation knowledge base (Meta, PICO, OpenXR, Android)",
   "license": "Apache-2.0",
   "author": "ParityXR contributors",

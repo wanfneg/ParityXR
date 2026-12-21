@@ -57,7 +57,9 @@ if (pack.status !== 0) {
   try { parsed = JSON.parse(pack.stdout); } catch (error) {
     failures.push("could not parse npm pack output: " + error.message);
   }
-  const files = parsed?.[0]?.files?.map((entry) => entry.path) || [];
+  const entries = Array.isArray(parsed) ? parsed : Object.values(parsed || {});
+  const packed = entries[0];
+  const files = (packed?.files || []).map((entry) => (typeof entry === "string" ? entry : entry.path));
   console.log("npm package files: " + files.length);
   for (const file of files) {
     if (forbidden.some((pattern) => pattern.test(file))) failures.push("forbidden package file: " + file);

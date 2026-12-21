@@ -3,7 +3,7 @@
   "name": "io.github.wanfneg/parityxr",
   "title": "ParityXR",
   "description": "Local VR documentation MCP service for Meta, PICO, OpenXR and Android sources.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/wanfneg/ParityXR",
   "repository": {
     "url": "https://github.com/wanfneg/ParityXR",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "parityxr",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

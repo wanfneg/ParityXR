@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/wanfneg/ParityXR/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wanfneg/ParityXR/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
+  <a href="https://www.npmjs.com/package/parityxr"><img src="https://img.shields.io/npm/v/parityxr?style=flat-square&labelColor=101820&color=1F5EFF" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1F5EFF?style=flat-square" alt="Apache-2.0 license"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.13-101820?style=flat-square" alt="Node.js 22.13 or newer"></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-2026--07--28-D9902F?style=flat-square" alt="MCP protocol 2026-07-28"></a>
@@ -26,10 +27,22 @@ The npm package includes a **one-document OpenXR starter index** under
 CC-BY-4.0, so OpenXR search works immediately after install. The full 5,965-document
 snapshot is built locally and is never redistributed.
 
-> **Release status:** `0.1.0` source preview. The package is prepared for npm,
-> but `parityxr` has not been published yet. The source install below works now.
+> **Release status:** Available on npm as
+> [`parityxr`](https://www.npmjs.com/package/parityxr). The package includes the
+> OpenXR starter index; use `PARITYXR_INDEX` for the full local corpus.
 
 ## Quick start
+
+### From npm
+
+```bash
+npx -y parityxr-search "xrCreateInstance" --limit 3
+npx -y parityxr
+```
+
+The search command uses the bundled OpenXR starter index. `npx -y parityxr` starts
+the stdio MCP server. Set `PARITYXR_INDEX` to a full local index for Meta, PICO,
+Android, or the complete snapshot.
 
 ### From source
 
@@ -72,18 +85,6 @@ does not exist. A typical client entry:
 
 For Claude Desktop, Cursor, VS Code, direct HTTP, and the optional `fold`
 gateway, see [docs/mcp-clients.md](docs/mcp-clients.md).
-
-### npm
-
-Once `0.1.0` is published:
-
-```bash
-npx -y parityxr-search "xrCreateInstance" --limit 3
-npx -y parityxr
-```
-
-The package includes the OpenXR starter. Set `PARITYXR_INDEX` to a full local
-index for Meta, PICO, Android, or the complete snapshot.
 
 ## Architecture
 

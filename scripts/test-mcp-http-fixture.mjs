@@ -96,6 +96,7 @@ try {
   assert(init.status === 200, "expected 200 with token, got " + init.status);
   const initResult = await init.json();
   assert(initResult.result?.serverInfo?.name === "parityxr", "unexpected server name");
+  assert(String(initResult.result?.instructions || "").includes("vr_plan"), "instructions should route to vr_plan");
   console.log("PASS initialize with token");
 
   const list = await fetch(base + "/mcp", {
@@ -107,8 +108,54 @@ try {
     body: rpcBody("tools/list", {}),
   });
   const listResult = await list.json();
-  assert(Array.isArray(listResult.result?.tools) && listResult.result.tools.length === 6, "expected 6 tools");
-  console.log("PASS tools/list 6 tools");
+  assert(Array.isArray(listResult.result?.tools) && listResult.result.tools.length === 20, "expected 20 tools");
+  console.log("PASS tools/list 20 tools");
+
+  const promptList = await fetch(base + "/mcp", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer " + token,
+    },
+    body: rpcBody("prompts/list", {}),
+  });
+  const promptResult = await promptList.json();
+  assert(Array.isArray(promptResult.result?.prompts) && promptResult.result.prompts.length === 5, "expected 5 prompts over HTTP");
+  console.log("PASS prompts/list over HTTP");
+
+  const vrCall = await fetch(base + "/mcp", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer " + token,
+    },
+    body: rpcBody("tools/call", {
+      name: "vr_plan",
+      arguments: { project: "Build a VR training app", targetPlatforms: ["pico"], teamSkills: ["unity"] },
+    }),
+  });
+  const vrResult = await vrCall.json();
+  const vrText = (vrResult.result?.content || []).find((item) => item.type === "text")?.text || "{}";
+  const vrPlan = JSON.parse(vrText);
+  assert(Array.isArray(vrPlan.candidates) && vrPlan.candidates.length >= 3, "vr_plan HTTP structure missing");
+  console.log("PASS vr_plan over HTTP");
+
+  const verifyCall = await fetch(base + "/mcp", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer " + token,
+    },
+    body: rpcBody("tools/call", {
+      name: "vr_verify",
+      arguments: { claim: "Meta passthrough is supported", platform: "meta-quest" },
+    }),
+  });
+  const verifyResult = await verifyCall.json();
+  const verifyText = (verifyResult.result?.content || []).find((item) => item.type === "text")?.text || "{}";
+  const verifyData = JSON.parse(verifyText);
+  assert(verifyData.status === "official-required" && verifyData.mustCall?.length > 0, "vr_verify HTTP structure missing");
+  console.log("PASS vr_verify over HTTP");
 
   const getMcp = await fetch(base + "/mcp", {
     method: "GET",

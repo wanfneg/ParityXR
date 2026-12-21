@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" alt="ParityXR: local-first XR documentation, searchable through MCP" width="100%">
+    <img src="assets/banner-light.svg" alt="ParityXR: local-first VR development knowledge, through MCP" width="100%">
   </picture>
 </p>
 
@@ -14,22 +14,55 @@
 </p>
 
 <p align="center">
-  <strong>Local-first XR documentation. Searchable through MCP.</strong><br>
-  SQLite FTS5 · four namespaces · six tools · stdio and Streamable HTTP
+  <strong>Local-first VR development knowledge. Search, plan, and debug through MCP.</strong><br>
+  SQLite FTS5 · 20 tools · local corpus + official-tool routing
 </p>
 
-ParityXR indexes XR development documentation on your machine and exposes it
-through the Model Context Protocol. It keeps Meta, PICO, Khronos OpenXR, and
-Android results in separate namespaces, so a cross-platform answer can cite each
-platform instead of blending them together.
+ParityXR is a local-first knowledge gateway for VR/XR software and game
+development. It indexes Meta, PICO, Khronos OpenXR, and Android documentation on
+your machine, keeping each platform in a separate namespace so cross-platform
+answers can cite each source instead of blending them together.
+
+It also exposes **fourteen VR development tools**: seven decision frameworks for
+architecture, capability research, comparison, checklists, troubleshooting,
+compatibility, and migration, plus seven official-tooling tools for toolchain
+status, task-level implementation guides, setup guides, claim verification,
+official learning paths, project audits, and installation diagnosis. Capability and compatibility outputs
+are explicitly marked `check-docs` or `verify`; they return checks, open
+questions, local evidence, official tool routes, and a `nextTools` path rather
+than pretending to know your target device.
 
 The npm package includes a **one-document OpenXR starter index** under
 CC-BY-4.0, so OpenXR search works immediately after install. The full 5,965-document
-snapshot is built locally and is never redistributed.
+snapshot is a local build artifact and is never redistributed; the starter is what
+an npm user has until they build or point to a full index. A user-supplied
+`visionOS-Reference` directory can be imported as an optional `visionos`
+namespace; see [docs/reference/visionos.md](docs/reference/visionos.md).
 
-> **Release status:** Available on npm as
-> [`parityxr`](https://www.npmjs.com/package/parityxr). The package includes the
-> OpenXR starter index; use `PARITYXR_INDEX` for the full local corpus.
+> **Release status:** [`parityxr`](https://www.npmjs.com/package/parityxr) is
+> published on npm at **0.3.0**. The release adds official-toolchain routing and
+> verification, game workflows, MCP prompts, `vr_doctor`, and optional visionOS
+> reference import; see the [changelog](CHANGELOG.md). The package includes the
+> OpenXR starter index; use `PARITYXR_INDEX` for the full corpus.
+
+## Official-first workflow
+
+ParityXR is a control plane, not a replacement for the vendor tools. It routes
+work to the official tool and records what still needs verification:
+
+| Task | Official source |
+|---|---|
+| Meta docs, Quest devices, logcat, screenshots, Perfetto, Store checks | [`metavr`](https://developers.meta.com/vr/essentials/metavr-install/) |
+| PICO knowledge graph, emulator, device, app, performance | [`pico-cli` / `pico-dev-knowledge`](https://developer.picoxr.com/document/pico-cli/) |
+| Unity scenes, assets, scripts, Editor automation | [Unity MCP](https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.6/manual/integration/unity-mcp-get-started.html) |
+| Unreal Editor toolsets, Blueprints, PCG, Niagara | [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor) |
+| WebXR runtime, browser evidence, IWSDK ECS | [IWSDK MCP](https://developers.meta.com/vr/documentation/iwsdk/ai/mcp-tools/) |
+| visionOS builds, SwiftUI/RealityKit, Simulator | [Xcode](https://developer.apple.com/documentation/visionos) |
+
+Start with `vr_toolchain` and `vr_verify`. If the official tool is not installed
+or ready, the tool returns the exact setup or reconnect command instead of
+silently inventing an answer. `docs/reference/official-tooling.md` documents the
+matrix and the `fold`/stdio limitation.
 
 ## Quick start
 
@@ -124,24 +157,80 @@ the package. See [docs/reference/corpus.md](docs/reference/corpus.md) and
 
 ## Tools
 
+### Documentation tools
+
 | Tool | Use | Arguments |
 |---|---|---|
 | `docs_search` | Search all namespaces. | `query`, `namespace`, `engine`, `version`, `limit` |
 | `meta_docs_search` | Search `meta` only. | `query`, `engine`, `version`, `limit` |
 | `pico_docs_search` | Search `pico` only. | `query`, `engine`, `version`, `limit` |
 | `openxr_docs_search` | Search `openxr` only. | `query`, `engine`, `version`, `limit` |
-| `docs_fetch` | Fetch a full document by id, path, or URL. | `key` |
+| `docs_fetch` | Fetch a bounded text window by id, path, or URL. | `key`, `maxChars`, `offset` |
 | `docs_stats` | Count documents by namespace and engine. | none |
 
 `limit` defaults to 8 and is capped at 20. `engine` and `version` are exact-match
 filters. Full schemas, result shapes, and error behavior are in
 [docs/reference/tools.md](docs/reference/tools.md).
 
-A typical answer flow is search, fetch, cite:
+### VR development tools
+
+| Tool | Use | Arguments |
+|---|---|---|
+| `vr_plan` | Choose an engine/runtime and shape the architecture. | `project`, `targetPlatforms`, `teamSkills`, `features`, `distribution`, `constraints` |
+| `vr_capabilities` | Research hand tracking, passthrough, anchors, and other capabilities. | `feature`, `platform`, `engine` |
+| `vr_compare` | Compare Unity, Unreal, OpenXR native, PICO Spatial, WebXR, visionOS native, or Godot. | `options`, `dimensions` |
+| `vr_checklist` | Get stage checks for input, rendering, performance, comfort, gameplay, store, QA, release, or visionOS. | `stage`, `platform`, `engine` |
+| `vr_troubleshoot` | Work through black screens, crashes, tracking loss, stutter, or store rejection. | `symptom`, `platform`, `engine`, `runtimeVersion` |
+| `vr_compatibility` | Check OpenXR, PICO, Meta, Unity, Unreal, Android, or visionOS/Xcode version relationships. | `component`, `version` |
+| `vr_migration` | Plan a port between engines, platforms, or PC VR and standalone. | `from`, `to`, `scope` |
+
+### Official tooling and verification tools
+
+| Tool | Use | Arguments |
+|---|---|---|
+| `vr_toolchain` | Detect `metavr`, `pico-cli`, Unity/Unreal/IWSDK, adb, and fold; route a task to the official tool. | `task`, `platform`, `engine`, `projectRoot`, `probe` |
+| `vr_guide` | Turn a feature request into ordered official tools, steps, docs, and acceptance checks. | `goal`, `platform`, `engine`, `stage`, `projectRoot`, `probe` |
+| `vr_setup` | Return detailed install, connect, verify, and usage steps for an official tool. | `tool`, `platform`, `engine`, `client`, `projectRoot`, `probe` |
+| `vr_verify` | Check whether a claim needs official evidence; return the exact official tools and local evidence. | `claim`, `platform`, `engine`, `version` |
+| `vr_learn` | Return the official tutorial and setup sequence for a platform/engine. | `platform`, `engine`, `goal` |
+| `vr_project_audit` | Read Unity, Unreal, PICO, Android, and WebXR project markers; report official tooling gaps. | `projectRoot`, `platform`, `engine` |
+| `vr_doctor` | Diagnose runtime, index, registry, prompts, project MCP config, and official CLI readiness. | `projectRoot`, `probe` |
+
+All fourteen VR tools are read-only at the ParityXR layer. They return a
+structured `summary`, checks or questions, local `evidence`, official tool
+routes, and `nextTools`. Capability and compatibility results are intentionally
+marked `check-docs` / `verify`; they do not claim platform support without
+evidence. Full schemas and examples are in
+[docs/reference/vr-tools.md](docs/reference/vr-tools.md); official setup steps,
+usage examples, and the `fold` limitation are in
+[docs/guides/official-tools.md](docs/guides/official-tools.md) and
+[docs/reference/official-tooling.md](docs/reference/official-tooling.md).
+
+A typical documentation answer is search, fetch, cite:
 
 1. `docs_search("surface swapchain must be zero", namespace="openxr", limit=5)`
 2. `docs_fetch("<id-from-search>")`
 3. Answer with the returned title, URL, namespace, and version.
+
+A typical VR development flow routes through the official toolchain first:
+
+1. `vr_toolchain(task="PICO hand tracking project", platform="pico")`
+2. If a tool is missing, call `vr_setup(tool="pico-cli")` for the full
+   install/connect/verify/usage guide.
+3. `vr_guide(goal="Add hand tracking to a PICO Unity project", platform="pico", engine="unity")`
+   for the ordered implementation path and acceptance checks.
+4. `vr_plan(project="hand-tracked VR training", targetPlatforms=["pico"])`
+5. `vr_verify(claim="PICO hand tracking is supported", platform="pico")`
+6. Call the listed official tool (`pico-dev-knowledge.query_graph`,
+   `metavr.vr_docs_search`, Unity MCP, Unreal MCP, or IWSDK).
+7. Fall back to `docs_search` + `docs_fetch` only when the official tool is
+   unavailable, and mark the answer as needing verification.
+
+The server's `initialize.instructions` and each tool description contain the
+same routing rules, so clients can call them proactively instead of waiting for
+an exact documentation query. Clients that support MCP prompts can also start
+from `vr-start`, `vr-implement`, `vr-debug`, `vr-ship`, or `vr-verify`; see
+[docs/reference/prompts.md](docs/reference/prompts.md).
 
 ## Configuration
 
@@ -187,7 +276,7 @@ rules.
 
 ```text
 knowledge/        MCP servers, index builder, search, crawlers, catalog
-data/             Bundled OpenXR starter index and provenance
+data/             OpenXR starter, VR playbook, official tooling catalog, provenance
 scripts/          Startup, verification, fixture and release checks
 docs/             Client guides, reference, architecture, release notes
 test/fixtures/    Synthetic corpus used by CI

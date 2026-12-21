@@ -1,0 +1,801 @@
+{
+  "version": "0.3.0",
+  "flows": [
+    {
+      "id": "new-vr-project",
+      "title": "Start a new VR project the official way",
+      "summary": "Pick a platform/engine, install its official toolchain, follow the official first-project path, and build a minimal device-verified scene before writing custom systems.",
+      "platforms": [],
+      "engines": [],
+      "keywords": ["new", "start", "first", "hello", "project", "prototype", "setup"],
+      "steps": [
+        {
+          "stage": "intake",
+          "title": "Confirm platform, engine, device, and distribution",
+          "action": "Ask for the target device, engine preference, team skills, and distribution (Store, enterprise, web, or prototype).",
+          "officialTool": "vr_plan",
+          "doneWhen": "The target device, runtime, engine, and distribution are explicit."
+        },
+        {
+          "stage": "toolchain",
+          "title": "Install and connect the official toolchain",
+          "action": "Run vr_toolchain; if a tool is missing, call vr_setup for its install/connect guide.",
+          "officialTool": "vr_toolchain -> vr_setup",
+          "doneWhen": "The required official MCP server is visible and its readiness check passes."
+        },
+        {
+          "stage": "learn",
+          "title": "Follow the official first-project tutorial",
+          "action": "Use the vendor tutorial for the selected platform and engine; do not copy random project templates.",
+          "officialTool": "vr_learn",
+          "doneWhen": "The official sample builds, installs, and runs on the target device."
+        },
+        {
+          "stage": "implement",
+          "title": "Build one minimal vertical slice",
+          "action": "Start with one scene, one interaction, and one performance target. Use the official Editor/device tools to verify it.",
+          "officialTool": "Unity MCP / Unreal MCP / metavr / pico-cli",
+          "doneWhen": "One interaction is verified on device with logs or a screenshot."
+        },
+        {
+          "stage": "verify",
+          "title": "Record versions and evidence",
+          "action": "Record engine, runtime, SDK, device, and source URLs. Do not claim support from memory.",
+          "officialTool": "vr_verify",
+          "doneWhen": "The architecture note cites current official sources."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/unity/unity-tutorial-hello-vr/",
+        "https://developer.picoxr.com/document/pico-cli-installation-guide.md"
+      ]
+    },
+    {
+      "id": "pico-unity-hand-tracking",
+      "title": "Add hand tracking to a PICO Unity project",
+      "summary": "Verify PICO support for the target SDK/device, use the official knowledge graph, configure the Unity project through the official plugin, and validate hand input on a PICO device or emulator.",
+      "platforms": ["pico"],
+      "engines": ["unity"],
+      "keywords": ["pico", "unity", "hand tracking", "hands", "pinch", "gesture", "interaction"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Check PICO hand-tracking support for the target version",
+          "action": "Query the official PICO knowledge graph for hand tracking and the selected SDK version. Do not infer support from another platform.",
+          "officialTool": "pico-dev-knowledge.query_graph",
+          "doneWhen": "The answer cites the PICO platform/version and official API or guidance."
+        },
+        {
+          "stage": "setup",
+          "title": "Check the PICO project and toolchain",
+          "action": "Detect the project platform and installed PICO packages; run pico-cli doctor if setup is uncertain.",
+          "officialTool": "pico-cli project detect / pico-cli doctor",
+          "doneWhen": "The project is a PICO Unity project and the expected SDK/knowledge version is selected."
+        },
+        {
+          "stage": "implement",
+          "title": "Read the official hand-tracking API and setup path",
+          "action": "Use the PICO knowledge graph and official docs for the hand-tracking component, permissions, and input events.",
+          "officialTool": "pico-dev-knowledge.query_graph",
+          "doneWhen": "The implementation follows the current official API names and project setup."
+        },
+        {
+          "stage": "implement",
+          "title": "Configure the scene with Unity MCP",
+          "action": "Inspect the scene, add the hand-tracking rig or components through Unity MCP, and save the scene.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The scene is saved and the Unity Console has no new errors."
+        },
+        {
+          "stage": "validate",
+          "title": "Build, install, and launch on the PICO target",
+          "action": "Use pico-cli build/app/emulator/device workflows rather than raw ADB where possible.",
+          "officialTool": "pico-cli app / pico-cli device",
+          "doneWhen": "The app is the foreground activity on the target."
+        },
+        {
+          "stage": "validate",
+          "title": "Verify hand input on device",
+          "action": "Test pinch, grab, loss/regain, and the controller fallback; capture logs or a screenshot.",
+          "officialTool": "pico-cli log / pico-cli capture",
+          "doneWhen": "Hand input works on the target, or the exact failure and version are reported."
+        }
+      ],
+      "docs": [
+        "https://developer.picoxr.com/document/pico-unity-pico-xr-guide/",
+        "https://developer.picoxr.com/document/pico-cli/",
+        "https://github.com/Pico-Developer/PICO-Intelligent-Plugins"
+      ]
+    },
+    {
+      "id": "meta-unity-hand-tracking",
+      "title": "Add hand tracking to a Meta Quest Unity project",
+      "summary": "Use metavr's current Meta docs/API index, configure the Unity scene through Unity MCP (with the Meta extension when available), and validate on a Quest device.",
+      "platforms": ["meta-quest"],
+      "engines": ["unity"],
+      "keywords": ["meta", "quest", "unity", "hand tracking", "hands", "pinch", "interaction"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Check Meta hand-tracking support and API",
+          "action": "Search Meta docs and API references with metavr; fetch the full page for exact API and permission wording.",
+          "officialTool": "metavr.vr_docs_search -> metavr.vr_docs_get_page",
+          "doneWhen": "The answer cites a developers.meta.com URL and the current SDK/API wording."
+        },
+        {
+          "stage": "setup",
+          "title": "Confirm Meta XR SDK and Unity MCP",
+          "action": "Check packages in Packages/manifest.json, Unity MCP bridge, and the Meta XR Unity MCP Extension if Meta-specific scene tools are needed.",
+          "officialTool": "Unity MCP / Meta XR Unity MCP Extension",
+          "doneWhen": "The Unity MCP bridge is running and the Meta extension is installed."
+        },
+        {
+          "stage": "implement",
+          "title": "Configure the interaction rig and hands",
+          "action": "Inspect the scene before editing, add the official hand/interaction components, and save the scene.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The scene is saved with no new Console errors."
+        },
+        {
+          "stage": "validate",
+          "title": "Build and install on Quest",
+          "action": "Build the APK with the Unity CLI or Editor, then install/launch with metavr.",
+          "officialTool": "metavr.metavr_app / metavr.metavr_device",
+          "doneWhen": "The app is foreground on the target Quest."
+        },
+        {
+          "stage": "validate",
+          "title": "Verify hand input and logcat",
+          "action": "Test pinch/grab, loss/regain, and controller fallback; capture logcat or a screenshot.",
+          "officialTool": "metavr.device_logcat / metavr.device_screenshot",
+          "doneWhen": "Input works on the target, or the exact failure and version are reported."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/unity/unity-tutorial-hello-vr/",
+        "https://developers.meta.com/vr/documentation/unity/unity-mcp-extension/"
+      ]
+    },
+    {
+      "id": "meta-unity-passthrough",
+      "title": "Add passthrough to a Meta Quest Unity project",
+      "summary": "Verify Meta passthrough support and setup, configure the scene through the official Unity path, and validate composition and permissions on device.",
+      "platforms": ["meta-quest"],
+      "engines": ["unity"],
+      "keywords": ["meta", "quest", "unity", "passthrough", "mixed reality", "mr", "camera"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Check passthrough support and permissions",
+          "action": "Use metavr to search and fetch the current Meta passthrough setup, permission, and composition requirements.",
+          "officialTool": "metavr.vr_docs_search -> metavr.vr_docs_get_page",
+          "doneWhen": "The current requirements and target device support are cited."
+        },
+        {
+          "stage": "setup",
+          "title": "Confirm project and scene prerequisites",
+          "action": "Check the Meta XR SDK/MR utility packages and the Unity MCP bridge before editing.",
+          "officialTool": "Unity MCP / Meta XR Unity MCP Extension",
+          "doneWhen": "The project has the required packages and the Editor bridge is connected."
+        },
+        {
+          "stage": "implement",
+          "title": "Apply the official passthrough configuration",
+          "action": "Inspect the scene, enable passthrough through the official components/settings, and save changes.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The scene is saved with the expected passthrough configuration."
+        },
+        {
+          "stage": "validate",
+          "title": "Build, install, and inspect on device",
+          "action": "Install/launch with metavr, then capture a screenshot and logcat.",
+          "officialTool": "metavr.metavr_app / metavr.device_screenshot / metavr.device_logcat",
+          "doneWhen": "Passthrough appears on the target device with no permission or composition errors."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/unity/unity-tutorial-hello-vr/",
+        "https://developers.meta.com/vr/documentation/unity/unity-mcp-extension/"
+      ]
+    },
+    {
+      "id": "device-debug",
+      "title": "Debug an app on a VR device",
+      "summary": "Use the vendor CLI to collect device state, logs, screenshots, and a minimal reproduction before changing code.",
+      "platforms": [],
+      "engines": [],
+      "keywords": ["debug", "crash", "black screen", "log", "logcat", "device", "launch", "install", "tracking", "not working"],
+      "steps": [
+        {
+          "stage": "observe",
+          "title": "Confirm target and app state",
+          "action": "List the device, verify it is online, and identify the foreground app.",
+          "officialTool": "metavr.metavr_device / pico-cli device",
+          "doneWhen": "The target serial/device and foreground package are known."
+        },
+        {
+          "stage": "observe",
+          "title": "Collect logs and a screenshot",
+          "action": "Pull recent logs and a screenshot before changing code. Use the vendor CLI rather than guessing.",
+          "officialTool": "metavr.device_logcat / metavr.device_screenshot / pico-cli log / pico-cli capture",
+          "doneWhen": "The failure has a timestamped log or visual artifact."
+        },
+        {
+          "stage": "reproduce",
+          "title": "Reduce to a minimal repro",
+          "action": "Document exact build, device, runtime, and steps. Test one variable at a time.",
+          "officialTool": "vr_troubleshoot",
+          "doneWhen": "The failure is reproducible or the missing information is explicit."
+        },
+        {
+          "stage": "verify",
+          "title": "Check official docs for the exact error or API",
+          "action": "Search and fetch the vendor docs; do not rely on model memory.",
+          "officialTool": "metavr.vr_docs_search / pico-dev-knowledge.query_graph",
+          "doneWhen": "The diagnosis cites current official sources."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "performance-profile",
+      "title": "Profile and improve VR performance",
+      "summary": "Capture a device trace with the vendor tool, measure frame timing/CPU/GPU, change one variable, and compare against the baseline.",
+      "platforms": [],
+      "engines": [],
+      "keywords": ["performance", "fps", "frame", "stutter", "jank", "thermal", "gpu", "cpu", "profile", "perfetto"],
+      "steps": [
+        {
+          "stage": "baseline",
+          "title": "Set a target and capture a baseline",
+          "action": "Record device, runtime, scene, and target frame rate; capture a trace before changes.",
+          "officialTool": "metavr.perf_trace_capture / pico-cli perf",
+          "doneWhen": "A baseline trace exists and the target budget is explicit."
+        },
+        {
+          "stage": "analyze",
+          "title": "Analyze frame timing and bottlenecks",
+          "action": "Use the official trace analysis tools; identify CPU, GPU, thermal, or frame-pacing evidence.",
+          "officialTool": "metavr.perf_trace_analyze / metavr.perf_trace_compare",
+          "doneWhen": "The bottleneck is supported by trace evidence, not a guess."
+        },
+        {
+          "stage": "change",
+          "title": "Change one variable",
+          "action": "Reduce draw calls, overdraw, shader cost, resolution, or background work based on the evidence.",
+          "officialTool": "Unity MCP / Unreal MCP / vr_checklist",
+          "doneWhen": "Only one performance variable changed in the test build."
+        },
+        {
+          "stage": "compare",
+          "title": "Re-capture and compare",
+          "action": "Capture the same scenario after the change and compare with the baseline.",
+          "officialTool": "metavr.perf_trace_compare / pico-cli perf",
+          "doneWhen": "The delta is measured on device and sustained, not just in the Editor."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-performance",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "store-submission",
+      "title": "Prepare a VR app for store submission",
+      "summary": "Validate the build and metadata with the official Store tooling, fix blocking issues, and keep the submission evidence.",
+      "platforms": ["meta-quest", "pico"],
+      "engines": [],
+      "keywords": ["store", "submit", "submission", "review", "vrc", "release", "publish"],
+      "steps": [
+        {
+          "stage": "validate",
+          "title": "Run the official store validation",
+          "action": "Use the vendor's validation tool and collect every blocking issue.",
+          "officialTool": "metavr.store_submission_validate / PICO store validation docs",
+          "doneWhen": "A complete validation report exists."
+        },
+        {
+          "stage": "fix",
+          "title": "Fix blocking issues",
+          "action": "Address manifest, permission, SDK, asset, privacy, and metadata issues; re-run validation.",
+          "officialTool": "vr_checklist / vendor store docs",
+          "doneWhen": "Blocking issues are resolved or documented with owner and evidence."
+        },
+        {
+          "stage": "submit",
+          "title": "Submit with official tooling",
+          "action": "Use metavr Store commands or the PICO console; do not automate credentials.",
+          "officialTool": "metavr.metavr_run / metavr.store_submission_*",
+          "doneWhen": "The submission is recorded and the review status is visible."
+        },
+        {
+          "stage": "review",
+          "title": "Track reviewer feedback",
+          "action": "Read build/metadata feedback and map each failure to a check.",
+          "officialTool": "metavr.store_submission_build_feedback / metavr.store_submission_metadata_feedback",
+          "doneWhen": "Each issue has a fix or a documented decision."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "unity-editor-workflow",
+      "title": "Use Unity MCP for a scene task",
+      "summary": "Inspect the running Editor first, make a bounded scene change, then verify the Console and the saved scene.",
+      "platforms": [],
+      "engines": ["unity"],
+      "keywords": ["unity", "scene", "editor", "prefab", "gameobject", "component", "console", "asset"],
+      "steps": [
+        {
+          "stage": "inspect",
+          "title": "Inspect the scene and Console",
+          "action": "Read the hierarchy, selected object, and current Console errors before editing.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The target object and baseline errors are known."
+        },
+        {
+          "stage": "change",
+          "title": "Make one bounded scene change",
+          "action": "Use the official Unity MCP tools; avoid editing serialized files directly.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The change is visible in the Editor and the scene is saved."
+        },
+        {
+          "stage": "verify",
+          "title": "Re-read Console and scene state",
+          "action": "Confirm no new errors and that the expected object/component exists.",
+          "officialTool": "unity-mcp",
+          "doneWhen": "The Console is clean and the requested object state is verified."
+        }
+      ],
+      "docs": [
+        "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.6/manual/integration/unity-mcp-get-started.html"
+      ]
+    },
+    {
+      "id": "unreal-editor-workflow",
+      "title": "Use Unreal MCP for an Editor task",
+      "summary": "Discover toolsets, describe the exact tool, call it, and verify the Editor state. Treat Unreal MCP as experimental.",
+      "platforms": [],
+      "engines": ["unreal"],
+      "keywords": ["unreal", "ue5", "editor", "actor", "blueprint", "material", "pcg", "niagara", "sequencer"],
+      "steps": [
+        {
+          "stage": "discover",
+          "title": "List the available toolsets",
+          "action": "Call list_toolsets and do not assume a tool exists.",
+          "officialTool": "unreal-mcp.list_toolsets",
+          "doneWhen": "The relevant toolset is identified."
+        },
+        {
+          "stage": "describe",
+          "title": "Read the tool schema",
+          "action": "Call describe_toolsets or describe_tools with schemas before changing anything.",
+          "officialTool": "unreal-mcp.describe_toolsets / describe_tools",
+          "doneWhen": "The tool's required arguments and access mode are known."
+        },
+        {
+          "stage": "call",
+          "title": "Call one bounded tool",
+          "action": "Use call_tool with the exact tool name and arguments; confirm write actions.",
+          "officialTool": "unreal-mcp.call_tool",
+          "doneWhen": "The Editor state changed as requested or the tool returned a structured error."
+        },
+        {
+          "stage": "verify",
+          "title": "Verify the Editor state",
+          "action": "Read the result and the Editor log; re-run tool search if tools are stale.",
+          "officialTool": "unreal-mcp",
+          "doneWhen": "The change is visible in the Editor and no new errors appear."
+        }
+      ],
+      "docs": [
+        "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor"
+      ]
+    },
+    {
+      "id": "webxr-runtime",
+      "title": "Verify a WebXR experience with IWSDK",
+      "summary": "Inspect the tool catalog, accept the XR session, use browser screenshots/logs, and verify scene/ECS state instead of guessing.",
+      "platforms": ["webxr"],
+      "engines": ["webxr"],
+      "keywords": ["webxr", "iwsdk", "browser", "runtime", "hand", "controller", "scene", "ecs"],
+      "steps": [
+        {
+          "stage": "inspect",
+          "title": "Inspect the IWSDK MCP catalog",
+          "action": "Run npx @iwsdk/cli mcp inspect and confirm the runtime tools are exposed.",
+          "officialTool": "iwsdk",
+          "doneWhen": "The expected xr_*, browser_*, scene_*, and ecs_* tools are listed."
+        },
+        {
+          "stage": "session",
+          "title": "Accept the XR session",
+          "action": "Check session status and accept an offered session before pose or input assertions.",
+          "officialTool": "iwsdk.xr_get_session_status / xr_accept_session",
+          "doneWhen": "The session is active and focused."
+        },
+        {
+          "stage": "observe",
+          "title": "Capture browser evidence",
+          "action": "Take a screenshot and read console logs before interacting.",
+          "officialTool": "iwsdk.browser_screenshot / browser_get_console_logs",
+          "doneWhen": "A screenshot and structured console diagnostics exist."
+        },
+        {
+          "stage": "verify",
+          "title": "Verify runtime state",
+          "action": "Inspect scene state or ECS snapshots; use targets from the live scene.",
+          "officialTool": "iwsdk.scene_get_state / ecs_snapshot",
+          "doneWhen": "The behavior is supported by runtime evidence, not source-only inference."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/iwsdk/ai/mcp-tools/"
+      ]
+    },
+    {
+      "id": "multiplayer",
+      "title": "Implement and test VR multiplayer",
+      "summary": "Verify platform networking constraints, choose an authority/transport model, synchronize poses and gameplay state, then test host/client, latency, loss, reconnect, and voice on device.",
+      "platforms": ["meta-quest", "pico"],
+      "engines": ["unity", "unreal"],
+      "keywords": ["multiplayer", "networking", "netcode", "host", "client", "latency", "voice", "matchmaking"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Verify platform networking and Store constraints",
+          "action": "Use the vendor docs/MCP to confirm supported networking services, permissions, and Store requirements.",
+          "officialTool": "metavr.vr_docs_search / pico-dev-knowledge.query_graph",
+          "doneWhen": "The network topology and platform services are supported by current official docs."
+        },
+        {
+          "stage": "implement",
+          "title": "Define authority and synchronization",
+          "action": "Choose authoritative server/relay/peer model; define head/controller pose cadence, interpolation, ownership, and failure behavior.",
+          "officialTool": "vr_guide / vr_capabilities",
+          "doneWhen": "The network model and latency budget are written down before gameplay lock."
+        },
+        {
+          "stage": "validate",
+          "title": "Test host/client and impairment",
+          "action": "Use the device network-impairment tool or test relay to exercise latency, jitter, loss, reconnect, and voice.",
+          "officialTool": "metavr.device / pico-cli device",
+          "doneWhen": "Host and client both recover from a forced disconnect and maintain an acceptable experience."
+        },
+        {
+          "stage": "observe",
+          "title": "Collect runtime evidence",
+          "action": "Capture logs, screenshots, and network state on both peers; verify avatar/pose synchronization.",
+          "officialTool": "metavr.device_logcat / pico-cli log",
+          "doneWhen": "The failure or success is supported by logs and visual evidence from both peers."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "locomotion-comfort",
+      "title": "Implement locomotion and comfort",
+      "summary": "Choose locomotion/turning models, add comfort options, and validate judder, camera height, recentering, and motion sickness on device with real users.",
+      "platforms": [],
+      "engines": [],
+      "keywords": ["locomotion", "comfort", "teleport", "smooth locomotion", "snap turn", "vignette", "motion sickness"],
+      "steps": [
+        {
+          "stage": "design",
+          "title": "Choose locomotion and turning models",
+          "action": "Offer teleport and/or smooth locomotion plus snap turn; define speed, acceleration, vignette, and seated/standing behavior.",
+          "officialTool": "vr_checklist",
+          "doneWhen": "The comfort options and defaults are documented."
+        },
+        {
+          "stage": "implement",
+          "title": "Implement camera height, recenter, and input",
+          "action": "Use the engine's official XR rig or camera setup; verify recenter, height, and controller/hand input.",
+          "officialTool": "Unity MCP / Unreal MCP",
+          "doneWhen": "The rig is saved and the Console/Editor reports no new errors."
+        },
+        {
+          "stage": "validate",
+          "title": "Measure frame rate and judder",
+          "action": "Profile on the target device; stable frame pacing is part of comfort, not only performance.",
+          "officialTool": "metavr.perf_trace_capture / pico-cli perf",
+          "doneWhen": "Frame timing is stable during locomotion and turning."
+        },
+        {
+          "stage": "playtest",
+          "title": "Playtest with real users",
+          "action": "Record comfort feedback, session length, and failure points; do not rely only on Editor testing.",
+          "officialTool": "vr_checklist / vr_troubleshoot",
+          "doneWhen": "Comfort issues have evidence and an owner."
+        }
+      ],
+      "docs": [
+        "https://registry.khronos.org/OpenXR/",
+        "https://developers.meta.com/vr/documentation/unity/unity-tutorial-hello-vr/"
+      ]
+    },
+    {
+      "id": "grab-throw",
+      "title": "Implement grab, throw, and haptics",
+      "summary": "Use official interaction components, define grab/throw physics and haptics, and validate on device with controller and hand input.",
+      "platforms": ["meta-quest", "pico"],
+      "engines": ["unity", "unreal"],
+      "keywords": ["grab", "throw", "interaction", "haptic", "hand", "controller", "physics"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Check official interaction support",
+          "action": "Use vendor docs/MCP for grab, throw, hand, and haptic APIs on the target SDK.",
+          "officialTool": "metavr.vr_docs_search / pico-dev-knowledge.query_graph",
+          "doneWhen": "The API and input profile are confirmed for the target version."
+        },
+        {
+          "stage": "implement",
+          "title": "Set up the interaction rig and grab",
+          "action": "Use the official Unity/Meta or Unreal interaction components; inspect the scene before editing and save after.",
+          "officialTool": "Unity MCP / Unreal MCP",
+          "doneWhen": "Grab and throw work in the Editor and the scene is saved."
+        },
+        {
+          "stage": "validate",
+          "title": "Test controller and hand input on device",
+          "action": "Test grab, throw, two-hand, hand loss, and haptic feedback; capture logs or a screenshot.",
+          "officialTool": "metavr.device / pico-cli device",
+          "doneWhen": "Both supported input modes work, or the exact failure and version are reported."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/unity/unity-mcp-extension/",
+        "https://developer.picoxr.com/document/pico-unity-pico-xr-guide/"
+      ]
+    },
+    {
+      "id": "sdk-upgrade",
+      "title": "Upgrade a VR SDK or engine package",
+      "summary": "Read current release notes, inventory versions and breaking changes, upgrade one layer at a time, compile, and validate on the target device and Store tooling.",
+      "platforms": ["meta-quest", "pico"],
+      "engines": ["unity", "unreal"],
+      "keywords": ["upgrade", "migration", "sdk version", "release notes", "deprecated", "package"],
+      "steps": [
+        {
+          "stage": "verify",
+          "title": "Read current release notes and breaking changes",
+          "action": "Use the vendor docs/skill for the exact source and destination versions.",
+          "officialTool": "metavr.vr_docs_search / pico-dev-knowledge.query_graph",
+          "doneWhen": "The upgrade path and breaking changes are cited."
+        },
+        {
+          "stage": "inventory",
+          "title": "Record every version in the project",
+          "action": "List engine, XR plugin, platform SDK, and package versions before changing anything.",
+          "officialTool": "vr_project_audit / vr_compatibility",
+          "doneWhen": "A before-version matrix exists."
+        },
+        {
+          "stage": "change",
+          "title": "Upgrade one layer at a time",
+          "action": "Change one package/plugin layer, let the Editor recompile, and fix errors before the next layer.",
+          "officialTool": "Unity MCP / Unreal MCP",
+          "doneWhen": "The project compiles with no new errors."
+        },
+        {
+          "stage": "validate",
+          "title": "Build, install, and validate on device",
+          "action": "Run the device matrix and Store validation after the upgrade.",
+          "officialTool": "metavr / pico-cli / store validation",
+          "doneWhen": "The app runs on the target device and Store validation passes."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "playtest-qa",
+      "title": "Run a VR playtest and QA pass",
+      "summary": "Define the device matrix, capture logs/screenshots, test lifecycle/comfort/input/network, and turn findings into owner-assigned tasks.",
+      "platforms": [],
+      "engines": [],
+      "keywords": ["playtest", "qa", "testing", "device matrix", "feedback", "bugs"],
+      "steps": [
+        {
+          "stage": "plan",
+          "title": "Define the device and scenario matrix",
+          "action": "Record runtime, device, SDK, build, input mode, and the scenarios that must be covered.",
+          "officialTool": "vr_checklist / vr_project_audit",
+          "doneWhen": "The matrix and pass/fail criteria are explicit."
+        },
+        {
+          "stage": "observe",
+          "title": "Capture evidence on device",
+          "action": "Collect logs, screenshots, performance traces, and exact reproduction steps.",
+          "officialTool": "metavr.device_logcat / pico-cli log / capture",
+          "doneWhen": "Each finding has evidence and a reproduction path."
+        },
+        {
+          "stage": "triage",
+          "title": "Classify and assign findings",
+          "action": "Separate blockers from polish; assign owner and verification method.",
+          "officialTool": "vr_troubleshoot / vr_checklist",
+          "doneWhen": "Every blocker has an owner and an acceptance check."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developer.picoxr.com/document/pico-cli/"
+      ]
+    },
+    {
+      "id": "world-space-ui",
+      "title": "Build world-space UI and text for VR",
+      "summary": "Choose world-space UI or spatial panels, set physical size and distance, and validate legibility and input on device.",
+      "platforms": ["meta-quest", "pico"],
+      "engines": ["unity", "unreal"],
+      "keywords": ["ui", "world space ui", "text", "canvas", "panel", "legibility"],
+      "steps": [
+        {
+          "stage": "design",
+          "title": "Set physical size, distance, and contrast",
+          "action": "Define panel dimensions, viewing distance, text size, contrast, and edge-of-FOV behavior.",
+          "officialTool": "vr_checklist",
+          "doneWhen": "The UI spec has measurable size/distance/contrast targets."
+        },
+        {
+          "stage": "implement",
+          "title": "Build the world-space canvas/panel",
+          "action": "Use the engine's official XR UI path; avoid screen-space overlays in immersive scenes.",
+          "officialTool": "Unity MCP / Unreal MCP",
+          "doneWhen": "The panel is saved and visible in the scene."
+        },
+        {
+          "stage": "validate",
+          "title": "Verify legibility and input on device",
+          "action": "Test text, raycast, hand poke, and controller input at the target distance and resolution.",
+          "officialTool": "metavr.device_screenshot / pico-cli capture",
+          "doneWhen": "The UI is legible and interactive on the target device."
+        }
+      ],
+      "docs": [
+        "https://developers.meta.com/vr/documentation/unity/unity-mcp-extension/",
+        "https://developer.picoxr.com/document/pico-unity-pico-xr-guide/"
+      ]
+    },
+    {
+      "id": "visionos-app",
+      "title": "Build a native visionOS app",
+      "summary": "Create a SwiftUI visionOS app, start with a window, add spatial layout and ornaments, and validate eye/hand input and accessibility.",
+      "platforms": ["visionos"],
+      "engines": ["visionos-native"],
+      "keywords": ["visionos", "vision pro", "swiftui", "window", "ornament", "spatial ui", "apple"],
+      "steps": [
+        {
+          "stage": "setup",
+          "title": "Create the Xcode/visionOS project",
+          "action": "Use Xcode with a macOS Apple silicon host and a visionOS target; verify the simulator/device runs a minimal window scene.",
+          "officialTool": "Xcode / visionOS Simulator",
+          "doneWhen": "A minimal SwiftUI window builds and runs on the target visionOS runtime."
+        },
+        {
+          "stage": "design",
+          "title": "Design the window, volume, and ornaments",
+          "action": "Start with a standard window; add a volume only for bounded 3D content and ornaments for controls beside the window.",
+          "officialTool": "Apple HIG / visionOS Reference",
+          "doneWhen": "The spatial layout has documented physical size, distance, and control placement."
+        },
+        {
+          "stage": "implement",
+          "title": "Implement SwiftUI/RealityKit content",
+          "action": "Use WindowGroup/Window, openWindow/dismissWindow, hover effects, and RealityKit entities; keep scene changes explicit.",
+          "officialTool": "Xcode / SwiftUI / RealityKit",
+          "doneWhen": "The scene builds, transitions, and restores state without console errors."
+        },
+        {
+          "stage": "validate",
+          "title": "Test input, accessibility, and device behavior",
+          "action": "Test eye/pinch, custom gestures, keyboard/controller fallback, text legibility, VoiceOver, and privacy permissions on device.",
+          "officialTool": "Xcode Instruments / visionOS device",
+          "doneWhen": "The app is usable on the target device or the exact failure and version are recorded."
+        }
+      ],
+      "docs": [
+        "https://developer.apple.com/documentation/visionos",
+        "https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos"
+      ]
+    },
+    {
+      "id": "visionos-immersive",
+      "title": "Build a visionOS immersive experience",
+      "summary": "Choose an immersion style, sequence scene transitions, integrate RealityKit/ARKit content, and verify comfort, passthrough, and SharePlay.",
+      "platforms": ["visionos"],
+      "engines": ["visionos-native"],
+      "keywords": ["visionos immersive", "immersive space", "realitykit", "arkit", "shareplay", "full space", "passthrough"],
+      "steps": [
+        {
+          "stage": "design",
+          "title": "Choose Shared Space vs Full Space and immersion style",
+          "action": "Decide whether the experience is windowed, volumetric, or fully immersive; document the comfort and safety model.",
+          "officialTool": "Apple HIG / visionOS Reference",
+          "doneWhen": "The immersion mode and transition path are specified."
+        },
+        {
+          "stage": "implement",
+          "title": "Build the RealityKit/ARKit scene",
+          "action": "Use RealityKit entities, ARKit providers, and immersive spaces; keep scene mutation and transition sequencing explicit.",
+          "officialTool": "Xcode / RealityKit / ARKit",
+          "doneWhen": "The immersive scene opens and closes without breaking the underlying window."
+        },
+        {
+          "stage": "validate",
+          "title": "Test comfort, passthrough, and persistence",
+          "action": "Test duration, motion, passthrough, scene restoration, and permission denial on Apple Vision Pro.",
+          "officialTool": "visionOS device / Xcode Instruments",
+          "doneWhen": "Device evidence covers entry, exit, interruption, and permission failure."
+        },
+        {
+          "stage": "share",
+          "title": "Validate SharePlay or multi-participant behavior",
+          "action": "Test join/leave, late join, reconnect, media/activity lifecycle, and privacy boundaries.",
+          "officialTool": "SharePlay / GroupActivities",
+          "doneWhen": "The multi-participant path is verified on the target runtime."
+        }
+      ],
+      "docs": [
+        "https://developer.apple.com/documentation/visionos",
+        "https://developer.apple.com/design/human-interface-guidelines/immersive-experiences"
+      ]
+    },
+    {
+      "id": "visionos-performance",
+      "title": "Profile and optimize a visionOS app",
+      "summary": "Set a frame budget, profile SwiftUI/RealityKit rendering and materials on Apple Vision Pro, and verify sustained behavior.",
+      "platforms": ["visionos"],
+      "engines": ["visionos-native"],
+      "keywords": ["visionos performance", "realitykit performance", "xcode instruments", "metal", "thermal", "frame budget"],
+      "steps": [
+        {
+          "stage": "baseline",
+          "title": "Set the frame budget and scene baseline",
+          "action": "Use a 90 Hz / 11.1 ms budget as a starting point and record the device, runtime, scene, and render settings.",
+          "officialTool": "vr_checklist performanceBudget",
+          "doneWhen": "The baseline has exact device/runtime versions and frame-time data."
+        },
+        {
+          "stage": "profile",
+          "title": "Profile on the target device",
+          "action": "Use Xcode Instruments/Metal tools to separate CPU, GPU, SwiftUI compositing, RealityKit materials, and texture cost.",
+          "officialTool": "Xcode Instruments",
+          "doneWhen": "The bottleneck is attributed to a specific frame stage, not guessed."
+        },
+        {
+          "stage": "change",
+          "title": "Change one variable per iteration",
+          "action": "Optimize materials, draw calls, textures, shaders, or scene complexity one change at a time; re-profile.",
+          "officialTool": "Xcode / RealityKit",
+          "doneWhen": "Each optimization has a before/after measurement."
+        },
+        {
+          "stage": "validate",
+          "title": "Sustained-session and thermal check",
+          "action": "Run a sustained session on Apple Vision Pro and re-check frame pacing, comfort, and memory.",
+          "officialTool": "visionOS device",
+          "doneWhen": "The sustained result is recorded and compared with the baseline."
+        }
+      ],
+      "docs": [
+        "https://developer.apple.com/documentation/visionos",
+        "https://developer.apple.com/documentation/realitykit"
+      ]
+    }
+  ]
+}

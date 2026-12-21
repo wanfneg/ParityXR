@@ -1,8 +1,8 @@
 # Attribution and data licensing
 
-ParityXR is a local-first documentation index and MCP server. The repository
-contains **project code and metadata**, not a redistribution of upstream
-documentation.
+ParityXR is a local-first VR development knowledge gateway and MCP server. The
+repository contains **project code, decision guidance, and metadata**, not a
+redistribution of upstream documentation.
 
 This document describes the upstream sources, the licenses recorded in the
 repository, and the boundary between what is committed to git/npm and what is
@@ -12,9 +12,13 @@ built locally. It is not legal advice.
 
 | Surface | Contents |
 |---|---|
-| Git repository | Source code, configuration, documentation, metadata-only link catalog, and the single-document OpenXR starter index. |
-| npm package | The same project code plus documentation, the link catalog, and the OpenXR starter index. |
-| Docker image | Runtime code plus the OpenXR starter index; no Meta/PICO corpus or full index. |
+| Git repository | Source code, configuration, documentation, project-authored VR playbook, official tooling catalog/guides/workflows, metadata-only link catalog, and the single-document OpenXR starter index. |
+| npm package | The same project code plus documentation, the VR playbook, the official tooling catalog/guides/workflows, the link catalog, and the OpenXR starter index. |
+| Docker image | Runtime code plus the OpenXR starter index, VR playbook, and official tooling catalog/guides/workflows; no Meta/PICO corpus or full index. |
+| `data/vr-playbook.json` | Project-authored engine/platform profiles, checks, troubleshooting patterns, and official source links under Apache-2.0. No upstream document bodies. |
+| `data/official-tooling.json` | Project-authored CLI/MCP catalog, setup commands, tutorial links, and verification policy under Apache-2.0. No upstream document bodies. |
+| `data/official-guides.json` | Project-authored install/connect/verify/usage guides and security notes under Apache-2.0. No upstream document bodies. |
+| `data/official-workflows.json` | Project-authored task-level implementation paths and acceptance checks under Apache-2.0. No upstream document bodies. |
 | Local build | `knowledge/corpus/`, `knowledge/manifest*.jsonl`, and `knowledge/index.sqlite` are generated locally and are gitignored. |
 
 `knowledge/catalog/links.jsonl` contains URLs, titles, hashes, and indexing
@@ -70,7 +74,8 @@ See `knowledge/GITHUB.md`, `knowledge/license-report.md`, and
 
 Contributors must not commit upstream documentation bodies, scraped page text, or
 proprietary SDK sources to this repository. The corpus and index are local build
-artifacts. Pull requests that add such content will be rejected.
+artifacts. The VR playbook may cite official URLs, but must not copy upstream
+text. Pull requests that add such content will be rejected.
 
 ## Reporting an attribution problem
 

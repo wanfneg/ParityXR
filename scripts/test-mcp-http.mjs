@@ -41,12 +41,16 @@ try {
   assert(init.session, "missing mcp-session-id");
   console.log("PASS initialize " + init.json.result.protocolVersion);
   const list = await rpc("tools/list", {});
-  assert(list.json?.result?.tools?.length === 6, "tools/list count mismatch");
-  console.log("PASS tools/list 6 tools");
+  assert(list.json?.result?.tools?.length === 20, "tools/list count mismatch");
+  console.log("PASS tools/list 20 tools");
   const stats = await rpc("tools/call", { name: "docs_stats", arguments: {} });
   const data = JSON.parse(textOf(stats.json));
   assert(data.total >= 3633, "docs_stats total mismatch");
   console.log("PASS docs_stats total=" + data.total);
+  const vrChecklist = await rpc("tools/call", { name: "vr_checklist", arguments: { stage: "performance" } });
+  const vrData = JSON.parse(textOf(vrChecklist.json));
+  assert(vrData.sections?.[0]?.stage === "performance", "vr_checklist HTTP structure missing");
+  console.log("PASS vr_checklist over HTTP");
   const opt = await fetch(base + "/mcp", { method: "OPTIONS", headers: { origin: "http://example.com" } });
   assert(opt.status === 204, "OPTIONS status " + opt.status);
   console.log("PASS CORS OPTIONS");

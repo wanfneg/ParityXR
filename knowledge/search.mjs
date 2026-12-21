@@ -11,7 +11,7 @@ const HELP = [
   "Query a ParityXR SQLite FTS5 index.",
   "",
   "Options:",
-  "  --index <path>       Index path (default: PARITYXR_INDEX or knowledge/index.sqlite).",
+  "  --index <path>       Index path (default: PARITYXR_INDEX, knowledge/index.sqlite, or the bundled OpenXR starter).",
   "  --namespace <name>   meta, pico, openxr, or android.",
   "  --engine <name>      Exact engine filter.",
   "  --version <value>    Exact version filter.",

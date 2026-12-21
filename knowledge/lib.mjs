@@ -18,10 +18,12 @@ export function openIndex(file) {
       "Index not found: " + dbPath + ". Set PARITYXR_INDEX to an existing index, " +
       "or build one with `node knowledge/build-index.mjs`. " +
       "The npm package normally includes data/openxr-starter.sqlite. " +
-      "See https://github.com/wanfneg/ParityXR#data-setup"
+      "See https://github.com/wanfneg/ParityXR#data-and-licensing"
     );
   }
-  return new DatabaseSync(dbPath);
+  const db = new DatabaseSync(dbPath);
+  db.__parityxrPath = dbPath;
+  return db;
 }
 
 export function queryTerms(query) {
@@ -78,6 +80,10 @@ function baseFilters(options) {
   return { filters, params };
 }
 
+function escapeLike(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}
+
 export function searchDocs(db, query, options) {
   const opts = options || {};
   const terms = queryTerms(query);
@@ -98,14 +104,14 @@ export function searchDocs(db, query, options) {
     if (orMatch) rows = runFts(orMatch);
   }
   if (!rows.length) {
-    const likeStmt = db.prepare("SELECT d.id, d.title, d.namespace, d.engine, d.version, d.url, d.path, d.updated_at, d.chars, d.body, 0.0 AS score FROM docs d WHERE (d.title LIKE ? OR d.body LIKE ?)" + filterSql + " LIMIT ?");
-    const like = "%" + String(query).trim() + "%";
+    const likeStmt = db.prepare("SELECT d.id, d.title, d.namespace, d.engine, d.version, d.url, d.path, d.updated_at, d.chars, d.body, 0.0 AS score FROM docs d WHERE (d.title LIKE ? ESCAPE '\\' OR d.body LIKE ? ESCAPE '\\')" + filterSql + " LIMIT ?");
+    const like = "%" + escapeLike(String(query).trim()) + "%";
     rows = likeStmt.all(...[like, like, ...filterParams, limit]);
   }
   if (!rows.length) {
     for (const term of terms) {
-      const likeStmt = db.prepare("SELECT d.id, d.title, d.namespace, d.engine, d.version, d.url, d.path, d.updated_at, d.chars, d.body, 0.0 AS score FROM docs d WHERE (d.title LIKE ? OR d.body LIKE ?)" + filterSql + " LIMIT ?");
-      const like = "%" + term + "%";
+      const likeStmt = db.prepare("SELECT d.id, d.title, d.namespace, d.engine, d.version, d.url, d.path, d.updated_at, d.chars, d.body, 0.0 AS score FROM docs d WHERE (d.title LIKE ? ESCAPE '\\' OR d.body LIKE ? ESCAPE '\\')" + filterSql + " LIMIT ?");
+      const like = "%" + escapeLike(term) + "%";
       const part = likeStmt.all(...[like, like, ...filterParams, limit]);
       if (part.length) { rows = part; break; }
     }

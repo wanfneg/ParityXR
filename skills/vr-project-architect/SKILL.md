@@ -38,10 +38,11 @@ description: "Guide a new VR project from idea to a cited architecture decision 
 
 ### 2. 能力与候选
 
-- 优先调用 `vr__docs_search` / `vr__docs_fetch`（经 fold）或直连的 `docs_search` / `docs_fetch`。
-- `vr__capabilities` / `vr__architect` / `vr__migration` 目前是规划中的工具，尚未实现；不要假装调用。
-- 工具不可用时，明确说“知识服务未接入”，退回 meta__ / pico__ / openxr__ 或官方网页；不要假装调用。
-- 候选至少覆盖：OpenXR native、Unity、Unreal；按需加 PICO Spatial、WebSpatial、Godot。
+- 先调用 `vr_toolchain` 检查官方工具链；再调用 `vr_plan` 形成候选架构；需要横向对比时调用 `vr_compare`；需要能力调研时调用 `vr_capabilities`。进入具体功能实现时调用 `vr_guide` 获取官方步骤和验收点。
+- 精确 API、权限、版本措辞再调用 `docs_search`，然后 `docs_fetch`；不要只看搜索片段。
+- 经 fold 时工具名会加 `vr__` 前缀，例如 `vr__vr_plan`、`vr__vr_capabilities`、`vr__docs_search`。
+- 工具返回的 `evidence` 为空时，说明本地语料未覆盖，不要把它当成“不支持”；明确标注待核实并退回官方网页。
+- 候选至少覆盖：OpenXR native、Unity、Unreal；按需加 PICO Spatial、WebXR/WebSpatial、Godot。
 - 每个候选写：适用理由、主要风险、迁移成本、需要的官方来源。
 
 ### 3. ADR
@@ -66,22 +67,38 @@ description: "Guide a new VR project from idea to a cited architecture decision 
 
 ADR 接受后，才进入 API 签名、示例、构建步骤的检索。实现阶段继续遵守“先搜索、再 fetch、后回答”。
 
-## 工具契约（计划）
+## 工具契约
 
-- vr__capabilities(profile)：平台 × 引擎 × 能力矩阵（规划中）
-- vr__architect(profile)：候选架构与决策建议（规划中）
-- vr__docs_search(query, namespace, engine, version, limit)
-- vr__docs_fetch(key)
-- vr__migration(from, to)（规划中）
-- vr__checklist(phase)（规划中）
+直连 stdio/HTTP 时使用不带前缀的名字；经 fold 时加 `vr__` 前缀。
 
-这些工具尚未实现时，不要编造返回结果；用现有文档工具或官方网页，并标注“待知识服务接入”。
+- `vr_plan(project, targetPlatforms, teamSkills, features, distribution, constraints)`：候选架构、取舍、open questions、ADR 提纲。
+- `vr_capabilities(feature, platform, engine)`：能力调研；状态为 `check-docs`，不直接断言支持。
+- `vr_compare(options, dimensions)`：引擎/平台横向对比。
+- `vr_checklist(stage, platform, engine)`：intake/architecture/input/rendering/performance/comfort/gameplay/store/qa/release 检查。
+- `vr_troubleshoot(symptom, platform, engine, runtimeVersion)`：症状匹配、排查顺序、日志建议。
+- `vr_compatibility(component, version)`：OpenXR/SDK/插件/Android 版本关系；状态为 `verify`。
+- `vr_migration(from, to, scope)`：迁移阶段、风险、parity 检查。
+- `vr_toolchain(task, platform, engine, projectRoot, probe)`：检测 metavr / pico-cli / Unity MCP / Unreal MCP / IWSDK / adb / fold，并路由到官方工具。
+- `vr_guide(goal, platform, engine, stage, projectRoot, probe)`：把具体功能需求转成官方工具调用顺序、实现步骤和验收点。
+- `vr_verify(claim, platform, engine, version)`：在把 API/能力/版本/商店规则当作事实前，返回必须调用的官方工具和本地证据。
+- `vr_learn(platform, engine, goal)`：官方教程与首个项目路径。
+- `vr_project_audit(projectRoot, platform, engine)`：只读检查项目标记和官方工具链缺口。
+- `vr_doctor(projectRoot, probe)`：只读诊断运行时、索引、工具/prompts、MCP 配置和官方 CLI 就绪。
+- `docs_search` / `docs_fetch`：精确文档证据；官方工具不可用时的 fallback。
+
+这些工具是只读决策/验证框架。`evidence` 是本地检索结果，不是平台支持证明；没有证据时不要编造。官方工具（metavr、pico-dev-knowledge、Unity MCP、Unreal MCP、IWSDK）是权威来源；ParityXR 只负责路由、就绪检查和验收，不替代它们。
+
+游戏项目额外走这些 `vr_guide` 流程：multiplayer/networking、locomotion/comfort、grab/throw/haptics、SDK upgrade、playtest/QA、world-space UI。`vr_checklist` 的 `gameplay` / `release` 阶段和 `performanceBudget` 用于帧预算与上架门禁。
+
+visionOS/Apple Vision Pro 使用 `platform=visionos`、`engine=visionos-native`；先检查 Xcode，再按窗口/volume/immersive space 的路径实现。用户自备的 `visionOS-Reference` 通过 `scripts/import-visionos.mjs` 导入为本地 `visionos` 语料，不提交全文。
+
+支持 MCP prompts 的客户端可直接从 `vr-start`、`vr-implement`、`vr-debug`、`vr-ship`、`vr-verify` 启动；这些只是工作流入口，不改变只读边界。
 
 ## 版本规则
 
 - PICO 文档语料包含多个版本；项目已锁 SDK 版本时，以项目版本为准，检索时以返回的 version 为准。
 - OpenXR 标准文档归 openxr 命名空间；PICO/Meta 特有行为归各自命名空间。
-- PCVR 仍后置；intake 可以问，但当前不假装支持 PCVR 运行时。
+- PCVR 可作为规划目标；知识底座不引入 PCVR 运行时上游，涉及具体运行时行为时标注待核实。
 
 ## 输出格式
 

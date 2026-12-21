@@ -27,6 +27,9 @@ knowledge/manifest*.jsonl
 knowledge/index.sqlite
 knowledge/index.sqlite-*
 knowledge/index.json
+knowledge/visionos-index.sqlite
+knowledge/visionos-index.sqlite-*
+knowledge/visionos-index.json
 
 # Local test fixture output
 test/fixtures/index.sqlite

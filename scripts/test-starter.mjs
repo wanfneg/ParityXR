@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openIndex, fetchDoc, searchDocs, stats } from "../knowledge/lib.mjs";
+import { createToolRegistry } from "../knowledge/tool-registry.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const index = path.join(root, "data", "openxr-starter.sqlite");
@@ -36,6 +37,14 @@ try {
   const doc = fetchDoc(db, "openxr:man/html/openxr.html");
   assert(doc && String(doc.body).includes("xrCreateInstance"), "starter fetch missing API text");
   console.log("PASS starter fetch");
+
+  const registry = createToolRegistry(db);
+  const plan = registry.callTool("vr_plan", { project: "Starter VR app", targetPlatforms: ["pico"], teamSkills: ["unity"] });
+  assert(Array.isArray(plan.candidates) && plan.candidates.length >= 3, "starter vr_plan missing candidates");
+  console.log("PASS starter vr_plan");
+  const toolchain = registry.callTool("vr_toolchain", { probe: false, projectRoot: root });
+  assert(Array.isArray(toolchain.tools) && toolchain.tools.some((tool) => tool.id === "metavr"), "starter vr_toolchain missing");
+  console.log("PASS starter vr_toolchain");
 } finally {
   db.close();
 }

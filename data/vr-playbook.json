@@ -1,0 +1,850 @@
+{
+  "version": "0.3.0",
+  "engines": {
+    "unity": {
+      "title": "Unity",
+      "aliases": ["unity", "csharp", "c#"],
+      "category": "engine",
+      "bestFor": ["C# teams", "fast iteration", "broad asset ecosystem", "Meta/PICO/PC VR via OpenXR"],
+      "avoidWhen": ["the team needs engine-level rendering control", "the project cannot absorb plugin and version complexity"],
+      "strengths": ["mature XR tooling", "large asset and package ecosystem", "fast scene iteration", "C# scripting"],
+      "tradeoffs": ["plugin and package version coupling", "larger builds", "mobile XR performance needs profiling"],
+      "signals": ["unity", "csharp", "c#", "monobehaviour", "asset store", "prefab"],
+      "dimensions": {
+        "performance": "Good for most mobile XR with profiling; custom renderer work is harder.",
+        "ecosystem": "Large asset, plugin, and hiring ecosystem.",
+        "iteration": "Fast editor iteration and prefab workflows.",
+        "portability": "OpenXR plus platform plugins cover Meta, PICO, and PC VR.",
+        "buildSize": "Medium to large; package and IL2CPP settings matter.",
+        "teamFit": "Best when the team already works in C# or Unity.",
+        "platformAccess": "Broad, but platform SDK/plugin versions must be aligned."
+      },
+      "sources": [
+        { "title": "Unity XR manual", "url": "https://docs.unity3d.com/Manual/XR.html" },
+        { "title": "Unity OpenXR package", "url": "https://docs.unity3d.com/Packages/com.unity.xr.openxr@latest" }
+      ]
+    },
+    "unreal": {
+      "title": "Unreal Engine",
+      "aliases": ["unreal", "ue", "ue5", "blueprint", "cpp"],
+      "category": "engine",
+      "bestFor": ["high-fidelity rendering", "C++ and Blueprint teams", "large worlds", "visual production"],
+      "avoidWhen": ["the target is a small utility app", "the team has no C++/Blueprint capacity", "fast mobile build iteration is the priority"],
+      "strengths": ["rendering and material pipeline", "Blueprint plus C++", "large-world tooling", "high-end visuals"],
+      "tradeoffs": ["heavier builds", "mobile XR budget tuning", "plugin and engine upgrade cost"],
+      "signals": ["unreal", "ue5", "blueprint", "cpp", "nanite", "lumen"],
+      "dimensions": {
+        "performance": "Strong rendering ceiling; mobile XR needs aggressive budgeting.",
+        "ecosystem": "Strong visual production ecosystem, smaller mobile XR plugin pool.",
+        "iteration": "Blueprints help design iteration; C++/build iteration is heavier.",
+        "portability": "OpenXR plugins cover major runtimes, but platform packaging differs.",
+        "buildSize": "Large; shader and content packaging dominate.",
+        "teamFit": "Best with Unreal, C++, or technical art experience.",
+        "platformAccess": "Broad, with platform-specific plugin and packaging work."
+      },
+      "sources": [
+        { "title": "Unreal Engine XR documentation", "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/developing-for-xr-in-unreal-engine" }
+      ]
+    },
+    "openxr-native": {
+      "title": "OpenXR native",
+      "aliases": ["native", "openxr native", "c++", "ndk", "custom renderer"],
+      "category": "runtime",
+      "bestFor": ["custom renderers", "engine-free integration", "maximum control", "platform-specific extensions"],
+      "avoidWhen": ["the team lacks C/C++ and Android NDK experience", "the project needs fast UI/content iteration"],
+      "strengths": ["direct OpenXR control", "minimal runtime layer", "custom compositor and swapchain paths"],
+      "tradeoffs": ["highest engineering cost", "lifecycle/input/rendering must be built", "platform testing burden"],
+      "signals": ["native", "openxr native", "ndk", "custom renderer", "c++", "vulkan", "gles"],
+      "dimensions": {
+        "performance": "Highest control; results depend on the team's graphics engineering.",
+        "ecosystem": "Smallest ecosystem; fewer ready-made tools.",
+        "iteration": "Slowest iteration; custom tooling required.",
+        "portability": "OpenXR helps, but graphics binding and platform integration differ.",
+        "buildSize": "Small runtime footprint; content and engine libraries are your choice.",
+        "teamFit": "Only for teams with strong native/rendering experience.",
+        "platformAccess": "Direct access to runtime extensions, with platform-specific work."
+      },
+      "sources": [
+        { "title": "OpenXR specification", "url": "https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html" },
+        { "title": "OpenXR-SDK", "url": "https://github.com/KhronosGroup/OpenXR-SDK" }
+      ]
+    },
+    "pico-spatial": {
+      "title": "PICO Spatial SDK",
+      "aliases": ["pico spatial", "spatial", "spatial sdk", "pico"],
+      "category": "platform-sdk",
+      "bestFor": ["PICO-specific spatial apps", "spatial UI and scene workflows", "teams already targeting PICO"],
+      "avoidWhen": ["cross-platform parity is the primary requirement", "the team cannot accept platform lock-in"],
+      "strengths": ["PICO spatial workflows", "spatial UI and scene tooling", "tight PICO platform integration"],
+      "tradeoffs": ["platform-specific architecture", "smaller cross-platform ecosystem", "PICO SDK version alignment"],
+      "signals": ["pico", "pico spatial", "spatial sdk", "kotlin", "spatial ui"],
+      "dimensions": {
+        "performance": "Platform-tuned paths; profile on target PICO devices.",
+        "ecosystem": "PICO-specific; smaller than Unity or Unreal.",
+        "iteration": "Spatial editor workflows can be fast for spatial content.",
+        "portability": "Limited outside PICO unless the architecture isolates platform code.",
+        "buildSize": "Depends on the spatial runtime and content.",
+        "teamFit": "Best for teams already committed to PICO spatial development.",
+        "platformAccess": "Strong PICO access; verify each capability against current PICO docs."
+      },
+      "sources": [
+        { "title": "PICO Spatial SDK documentation", "url": "https://developer-cn.picoxr.com/document/spatial-sdk/" }
+      ]
+    },
+    "webxr": {
+      "title": "WebXR / WebSpatial",
+      "aliases": ["webxr", "web", "webspatial", "javascript", "typescript"],
+      "category": "web-runtime",
+      "bestFor": ["browser distribution", "lightweight experiences", "shared links", "web teams"],
+      "avoidWhen": ["the experience needs deep native rendering control", "the target browser or device lacks the required WebXR features"],
+      "strengths": ["no store install for web delivery", "web tooling and iteration", "cross-device links"],
+      "tradeoffs": ["capability and performance limits", "browser/runtime fragmentation", "HTTPS and permission requirements"],
+      "signals": ["webxr", "webspatial", "web", "javascript", "typescript", "three.js", "babylon"],
+      "dimensions": {
+        "performance": "Constrained by browser and device; budget carefully.",
+        "ecosystem": "Large web ecosystem, smaller XR-specific tooling.",
+        "iteration": "Fast web iteration and deployment.",
+        "portability": "Runs across supporting browsers; feature detection is mandatory.",
+        "buildSize": "Usually small compared with engine builds.",
+        "teamFit": "Best for web/JS/TS teams.",
+        "platformAccess": "Browser-exposed features only; verify per browser and device."
+      },
+      "sources": [
+        { "title": "MDN WebXR Device API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API" },
+        { "title": "WebSpatial", "url": "https://webspatial.dev/" }
+      ]
+    },
+    "visionos-native": {
+      "title": "SwiftUI + RealityKit (visionOS native)",
+      "aliases": ["visionos", "visionos native", "swiftui realitykit", "realitykit", "apple vision"],
+      "category": "platform-native",
+      "bestFor": ["native visionOS apps and games", "spatial UI", "Apple platform integration", "Swift/SwiftUI teams"],
+      "avoidWhen": ["the team cannot use macOS/Xcode", "cross-platform Unity/Unreal parity is the primary requirement"],
+      "strengths": ["native SwiftUI scenes", "RealityKit 3D and animation", "strong spatial UI and accessibility primitives", "Apple platform integration"],
+      "tradeoffs": ["macOS/Xcode required", "Apple-specific architecture", "visionOS API/runtime changes", "limited reuse outside Apple platforms"],
+      "signals": ["visionos", "vision pro", "swiftui", "realitykit", "arkit", "swift"],
+      "dimensions": {
+        "performance": "Native rendering and spatial UI; profile RealityKit and Metal work on Apple Vision Pro.",
+        "ecosystem": "Apple frameworks, samples, and App Store; smaller cross-platform XR plugin pool.",
+        "iteration": "Fast SwiftUI previews; device/simulator validation still required.",
+        "portability": "Apple platforms only; porting to Meta/PICO requires a separate stack.",
+        "buildSize": "Native app plus RealityKit assets; optimize textures and shader/material cost.",
+        "teamFit": "Best for Swift/SwiftUI/RealityKit teams with macOS/Xcode access.",
+        "platformAccess": "Full visionOS/Apple platform APIs subject to privacy permissions and App Store rules."
+      },
+      "sources": [
+        { "title": "Apple visionOS documentation", "url": "https://developer.apple.com/documentation/visionos" },
+        { "title": "Apple Human Interface Guidelines", "url": "https://developer.apple.com/design/human-interface-guidelines/" }
+      ]
+    },
+    "godot": {
+      "title": "Godot",
+      "aliases": ["godot", "gdscript"],
+      "category": "engine",
+      "bestFor": ["open-source constraints", "small teams", "custom engine work"],
+      "avoidWhen": ["the project needs the largest XR plugin ecosystem", "the team depends on console/store-specific XR tooling"],
+      "strengths": ["open source", "lightweight editor", "GDScript", "customizable"],
+      "tradeoffs": ["smaller XR ecosystem", "fewer platform-specific integrations", "more custom work"],
+      "signals": ["godot", "gdscript", "open source"],
+      "dimensions": {
+        "performance": "Reasonable for lightweight XR; verify mobile XR renderer support.",
+        "ecosystem": "Smaller XR ecosystem than Unity or Unreal.",
+        "iteration": "Lightweight editor and fast iteration.",
+        "portability": "OpenXR support exists; platform packaging needs verification.",
+        "buildSize": "Generally smaller than Unity or Unreal.",
+        "teamFit": "Best for teams comfortable with Godot or open-source tooling.",
+        "platformAccess": "Varies by platform plugin; verify current support."
+      },
+      "sources": [
+        { "title": "Godot XR documentation", "url": "https://docs.godotengine.org/en/stable/tutorials/xr/index.html" }
+      ]
+    }
+  },
+  "performanceBudgets": {
+    "meta-quest": {
+      "refreshRates": { "72": "13.9 ms", "90": "11.1 ms", "120": "8.3 ms" },
+      "drawCalls": "< 300 per frame as a starting target",
+      "renderScale": ">= 0.85 unless profiling justifies lower",
+      "thermalSoak": "45 minutes sustained, then re-profile",
+      "notes": ["Budget to the weakest supported Quest, not the development headset.", "Measure CPU/GPU frame time on device; Editor timing is not evidence."],
+      "sources": ["https://developers.meta.com/vr/documentation/unity/unity-quest-runtime-optimizer/", "https://developers.meta.com/vr/resources/publish-overview-performance/"]
+    },
+    "pico": {
+      "refreshRates": { "72": "13.9 ms", "90": "11.1 ms", "120": "8.3 ms" },
+      "drawCalls": "< 300 per frame as a starting target",
+      "renderScale": ">= 0.85 unless profiling justifies lower",
+      "thermalSoak": "45 minutes sustained, then re-profile",
+      "notes": ["Profile on the exact PICO device and OS version.", "Use PICO Metrics HUD/Snapdragon Profiler for device evidence."],
+      "sources": ["https://developer.picoxr.com/document/pico-cli/", "https://developer.picoxr.com/document/"]
+    },
+    "pcvr": {
+      "refreshRates": { "90": "11.1 ms", "120": "8.3 ms", "144": "6.9 ms" },
+      "drawCalls": "Set a GPU/CPU budget from the target headset and GPU",
+      "renderScale": "Tune per GPU; measure with the target runtime",
+      "thermalSoak": "Test sustained sessions on the target PC",
+      "notes": ["PC VR budgets vary by GPU, runtime, and refresh rate.", "Do not reuse standalone thermal conclusions."],
+      "sources": ["https://registry.khronos.org/OpenXR/", "https://developer.valvesoftware.com/wiki/SteamVR"]
+    },
+    "webxr": {
+      "refreshRates": { "72": "13.9 ms", "90": "11.1 ms" },
+      "drawCalls": "Use browser/device profiling; do not infer from desktop GPU results",
+      "renderScale": "Tune per browser/device; feature-detect",
+      "thermalSoak": "Test on the target headset browser",
+      "notes": ["Browser and device variance dominates; validate with IWSDK runtime evidence.", "A desktop browser profile is not headset performance evidence."],
+      "sources": ["https://developers.meta.com/vr/documentation/iwsdk/ai/mcp-tools/", "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"]
+    },
+    "visionos": {
+      "refreshRates": { "90": "11.1 ms" },
+      "drawCalls": "Profile the RealityKit/SwiftUI scene on Apple Vision Pro; do not infer from macOS",
+      "renderScale": "Use Apple performance tools and the device/simulator evidence",
+      "thermalSoak": "Test sustained sessions on Apple Vision Pro",
+      "notes": ["A Mac simulator or desktop preview is not device performance evidence.", "Profile RealityKit, materials, and SwiftUI compositing separately."],
+      "sources": ["https://developer.apple.com/documentation/visionos", "https://developer.apple.com/documentation/realitykit"]
+    }
+  },
+  "platforms": {
+    "meta-quest": {
+      "title": "Meta Quest / Horizon OS",
+      "aliases": ["meta", "quest", "horizon", "meta quest", "oculus"],
+      "runtime": "OpenXR on Meta Horizon OS",
+      "strengths": ["large consumer VR install base", "OpenXR support", "hand/eye/face tracking on supported devices", "passthrough and scene understanding"],
+      "constraints": ["store and platform policy", "device capability differences", "SDK/runtime version alignment"],
+      "dimensions": {
+        "performance": "Standalone mobile GPU/CPU; profile on the weakest Quest and respect thermal limits.",
+        "ecosystem": "Large consumer market, Store, and Meta XR tooling.",
+        "iteration": "Unity/Unreal editor plus metavr device workflows; fast preview with XR Simulator.",
+        "portability": "OpenXR helps, but Meta SDK/features and Store services are platform-specific.",
+        "buildSize": "Android APK/App Bundle; content and shader budgets dominate.",
+        "teamFit": "Strong fit for Unity/Unreal/native teams; Meta-specific APIs add learning cost.",
+        "platformAccess": "Broad access to hand, eye, face, passthrough, scene, and Store features on supported devices."
+      },
+      "queries": ["Meta Quest OpenXR", "Meta hand tracking", "Meta passthrough", "Meta scene understanding", "Meta store submission"],
+      "sources": [
+        { "title": "Meta Horizon OS documentation", "url": "https://developers.meta.com/vr/documentation/" }
+      ]
+    },
+    "pico": {
+      "title": "PICO",
+      "aliases": ["pico", "pico 4", "pico os", "picoxr"],
+      "runtime": "PICO runtime, with OpenXR support and PICO-specific SDK paths",
+      "strengths": ["PICO device integration", "PICO Spatial SDK", "OpenXR-based development", "hand/eye tracking on supported devices"],
+      "constraints": ["SDK version alignment", "platform-specific capabilities", "PICO store requirements"],
+      "dimensions": {
+        "performance": "Standalone mobile XR; profile on target PICO hardware and watch thermals.",
+        "ecosystem": "Smaller than Meta/Unity; strong PICO Spatial and emulator tooling.",
+        "iteration": "pico-cli emulator/device/app workflows and Unity/Unreal plugins.",
+        "portability": "OpenXR paths exist; PICO Spatial and platform services are PICO-specific.",
+        "buildSize": "Android APK/App Bundle; Spatial SDK content and runtime affect size.",
+        "teamFit": "Good for teams committed to PICO or already using Unity/Unreal.",
+        "platformAccess": "Strong PICO-specific access; verify each capability by device and SDK version."
+      },
+      "queries": ["PICO OpenXR", "PICO hand tracking", "PICO passthrough", "PICO Spatial SDK", "PICO store submission"],
+      "sources": [
+        { "title": "PICO developer documentation", "url": "https://developer-cn.picoxr.com/document/" }
+      ]
+    },
+    "pcvr": {
+      "title": "PC VR / SteamVR",
+      "aliases": ["pcvr", "pc vr", "steamvr", "steam vr", "windows vr"],
+      "runtime": "OpenXR runtime supplied by SteamVR or another PC runtime",
+      "strengths": ["GPU headroom", "high-end rendering", "tethered headsets", "desktop tooling"],
+      "constraints": ["runtime installation", "tether/streaming", "GPU and driver variance", "no standalone portability"],
+      "dimensions": {
+        "performance": "Highest rendering ceiling; depends on GPU, runtime, and streaming/tether quality.",
+        "ecosystem": "Mature PC VR/SteamVR ecosystem and desktop tooling.",
+        "iteration": "Fast desktop iteration; runtime/driver bring-up can consume time.",
+        "portability": "Not standalone; PC VR content needs a separate mobile port.",
+        "buildSize": "Large content and shader budgets are easier to accommodate.",
+        "teamFit": "Good for PC/console teams with graphics experience.",
+        "platformAccess": "OpenXR plus SteamVR/runtime-specific features; distribute outside a single mobile store."
+      },
+      "queries": ["SteamVR OpenXR", "OpenXR loader", "PC VR performance", "OpenXR runtime selection"],
+      "sources": [
+        { "title": "OpenXR specification", "url": "https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html" },
+        { "title": "SteamVR developer documentation", "url": "https://developer.valvesoftware.com/wiki/SteamVR" }
+      ]
+    },
+    "webxr": {
+      "title": "WebXR browsers",
+      "aliases": ["webxr", "browser", "web", "webspatial"],
+      "runtime": "Browser WebXR implementation",
+      "strengths": ["link-based distribution", "web tooling", "cross-device access"],
+      "constraints": ["feature detection", "HTTPS", "browser/device variance", "limited native access"],
+      "dimensions": {
+        "performance": "Constrained by browser and device; use IWSDK runtime evidence, not desktop guesses.",
+        "ecosystem": "Large web ecosystem, smaller XR-specific tooling and asset pool.",
+        "iteration": "Fast web reload/deploy; browser/runtime differences add test matrix work.",
+        "portability": "URL distribution across supporting browsers; feature detection is mandatory.",
+        "buildSize": "Usually smaller than engine builds; assets and runtime libraries dominate.",
+        "teamFit": "Best for TypeScript/JavaScript and web rendering teams.",
+        "platformAccess": "Browser-exposed WebXR features only; verify per browser and device."
+      },
+      "queries": ["WebXR session", "WebXR hand tracking", "WebXR permissions", "WebSpatial"],
+      "sources": [
+        { "title": "MDN WebXR Device API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API" }
+      ]
+    },
+    "visionos": {
+      "title": "visionOS / Apple Vision Pro",
+      "aliases": ["visionos", "vision os", "vision pro", "apple vision", "visionpro", "spatial computing"],
+      "runtime": "visionOS on Apple Vision Pro",
+      "strengths": ["native SwiftUI spatial scenes", "RealityKit 3D and animation", "eye and hand input", "Apple accessibility and platform integration"],
+      "constraints": ["requires a Mac with Apple silicon and Xcode", "Apple platform/App Store rules", "visionOS API and runtime changes", "no cross-platform reuse without a separate stack"],
+      "dimensions": {
+        "performance": "Native RealityKit/SwiftUI rendering; profile on Apple Vision Pro with Apple performance tools.",
+        "ecosystem": "Apple frameworks, samples, and App Store; smaller cross-platform XR plugin pool.",
+        "iteration": "Fast SwiftUI previews; simulator and device validation still required.",
+        "portability": "Apple platforms only; porting to Meta/PICO/WebXR needs a separate implementation.",
+        "buildSize": "Native app plus RealityKit assets; textures, materials, and shaders dominate.",
+        "teamFit": "Best for Swift/SwiftUI/RealityKit teams with macOS/Xcode access.",
+        "platformAccess": "Full visionOS/Apple platform APIs subject to privacy permissions and App Store review."
+      },
+      "queries": ["visionOS SwiftUI", "visionOS RealityKit", "visionOS immersive space", "visionOS ornaments", "visionOS performance"],
+      "sources": [
+        { "title": "Apple visionOS documentation", "url": "https://developer.apple.com/documentation/visionos" },
+        { "title": "Apple Human Interface Guidelines", "url": "https://developer.apple.com/design/human-interface-guidelines/" }
+      ]
+    }
+  },
+  "capabilities": {
+    "hand-tracking": {
+      "title": "Hand tracking",
+      "aliases": ["hand tracking", "hands", "hand pose", "hand joints", "hand mesh"],
+      "considerations": ["Enable the runtime extension or platform feature only after enumerating support.", "Keep controller input as a fallback and abstraction layer.", "Define interaction profiles, joint radii, pinch/grab thresholds, and loss behavior.", "Test lighting, occlusion, fast motion, and hand loss/regain."],
+      "queries": ["hand tracking", "hand joints", "XR_EXT_hand_tracking", "hand mesh", "hand tracking permissions"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "eye-tracking": {
+      "title": "Eye tracking",
+      "aliases": ["eye tracking", "gaze", "eye gaze", "foveated"],
+      "considerations": ["Check device support and user permission separately from runtime support.", "Design a fallback when gaze is unavailable or not calibrated.", "Validate calibration, latency, and privacy handling.", "Use gaze for comfort and foveation only after measuring stability."],
+      "queries": ["eye tracking", "eye gaze", "XR_EXT_eye_gaze_interaction", "foveated rendering", "eye tracking permission"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "face-tracking": {
+      "title": "Face tracking",
+      "aliases": ["face tracking", "facial", "expression", "viseme"],
+      "considerations": ["Device support is not universal; check the target headset.", "Define privacy and consent behavior for camera-derived data.", "Provide a non-face-tracking fallback for avatars and social features.", "Validate expression weights and viseme mapping on device."],
+      "queries": ["face tracking", "facial expression", "viseme", "face tracking permission"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "body-tracking": {
+      "title": "Body tracking",
+      "aliases": ["body tracking", "full body", "motion tracker", "avatar"],
+      "considerations": ["Support varies by device and tracker setup.", "Define skeleton retargeting and calibration flow.", "Handle tracking loss and partial tracking.", "Budget network and CPU cost for avatar animation."],
+      "queries": ["body tracking", "full body tracking", "motion tracker", "skeleton", "avatar"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "passthrough": {
+      "title": "Passthrough / mixed reality",
+      "aliases": ["passthrough", "mixed reality", "mr", "camera", "color camera"],
+      "considerations": ["Passthrough support and configuration differ by device and runtime.", "Plan composition layer order, alpha, and color space.", "Handle camera permission and privacy notices.", "Test lighting, latency, and edge artifacts."],
+      "queries": ["passthrough", "mixed reality", "composition layer", "camera permission", "XR_FB_passthrough"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "scene-mesh": {
+      "title": "Scene mesh / spatial understanding",
+      "aliases": ["scene mesh", "spatial mesh", "scene understanding", "mruk", "room mesh"],
+      "considerations": ["Check whether the platform exposes room mesh, planes, or anchors.", "Define update cadence and mesh simplification budget.", "Handle missing or stale scene data.", "Test occlusion and collision against real geometry."],
+      "queries": ["scene mesh", "spatial mesh", "scene understanding", "MRUK", "room mesh"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "spatial-anchors": {
+      "title": "Spatial anchors",
+      "aliases": ["spatial anchor", "anchor", "persistence", "local anchor"],
+      "considerations": ["Separate runtime support from app persistence and cloud features.", "Define anchor lifecycle, persistence, and recovery.", "Handle anchor drift and loss.", "Test across app restarts and device movement."],
+      "queries": ["spatial anchor", "anchor persistence", "XR_EXT_spatial_anchor", "anchor sharing"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "plane-detection": {
+      "title": "Plane detection",
+      "aliases": ["plane detection", "planes", "floor", "wall", "table"],
+      "considerations": ["Classify planes by semantic label only when the platform provides it.", "Define merge, split, and removal behavior.", "Test low-texture and cluttered rooms.", "Budget CPU for plane updates and collision."],
+      "queries": ["plane detection", "plane tracking", "semantic labels", "XR_EXT_plane_detection"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "marker-tracking": {
+      "title": "Marker / QR tracking",
+      "aliases": ["marker", "qr", "image tracking", "trackable"],
+      "considerations": ["Check marker format, size, lighting, and distance limits.", "Define marker database lifecycle and updates.", "Handle multiple markers and occlusion.", "Test detection latency and false positives."],
+      "queries": ["marker tracking", "QR code", "image tracking", "trackables", "marker detection"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "foveated-rendering": {
+      "title": "Foveated rendering",
+      "aliases": ["foveated", "fixed foveated", "eye tracked foveation", "vrs"],
+      "considerations": ["Separate fixed foveation from eye-tracked foveation.", "Measure quality and GPU savings on the target device.", "Expose a quality setting and fallback.", "Validate UI/text legibility at the edges."],
+      "queries": ["foveated rendering", "fixed foveated", "eye tracked foveation", "variable rate shading"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "composition-layers": {
+      "title": "Composition layers",
+      "aliases": ["composition layer", "projection layer", "quad layer", "overlay"],
+      "considerations": ["Define layer order, depth, alpha, and color space.", "Validate swapchain format and texture layout.", "Handle layer lifecycle and visibility.", "Test text clarity and panel orientation."],
+      "queries": ["composition layer", "projection layer", "quad layer", "layer order", "swapchain"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "haptics": {
+      "title": "Haptics",
+      "aliases": ["haptic", "vibration", "rumble"],
+      "considerations": ["Map haptics through the input action layer.", "Define duration, amplitude, and cooldown.", "Provide a disable option and accessibility setting.", "Test on each supported controller."],
+      "queries": ["haptic", "vibration", "haptic feedback", "XR_EXT_haptic_amplitude_envelope"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "spatial-audio": {
+      "title": "Spatial audio",
+      "aliases": ["spatial audio", "3d audio", "positional audio", "ambisonics"],
+      "considerations": ["Choose the audio engine and spatialization model early.", "Validate listener/head pose updates at frame rate.", "Handle occlusion and distance attenuation.", "Test with headphones and device speakers."],
+      "queries": ["spatial audio", "3D audio", "positional audio", "audio listener"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "webxr": {
+      "title": "WebXR capabilities",
+      "aliases": ["webxr", "immersive session", "web hand tracking", "browser xr"],
+      "considerations": ["Feature-detect every optional capability.", "Require HTTPS and a secure context.", "Handle permission denial and session end.", "Test the target browser and device combination."],
+      "queries": ["WebXR session", "WebXR hand tracking", "WebXR permissions", "immersive session"],
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"]
+    },
+    "spatial-ui": {
+      "title": "visionOS spatial UI",
+      "aliases": ["spatial ui", "visionos ui", "ornaments", "windows", "volumes", "glass background"],
+      "considerations": ["Start with a window; use volumes and immersive spaces only when depth is required.", "Set physical size, distance, and safe areas; test resizing and ornaments.", "Use standard eye/hand gestures before custom gestures.", "Validate glass materials, typography, contrast, and accessibility."],
+      "queries": ["visionOS spatial UI", "visionOS windows", "visionOS ornaments", "visionOS materials", "visionOS typography"],
+      "sources": ["https://developer.apple.com/design/human-interface-guidelines/", "https://developer.apple.com/documentation/visionos"]
+    },
+    "eye-hand-input": {
+      "title": "visionOS eye and hand input",
+      "aliases": ["eye input", "hand input", "hover effect", "indirect gesture", "direct gesture", "spatial controller"],
+      "considerations": ["Design for look-and-pinch as the default interaction.", "Provide a hover/focus response before selection.", "Test custom gestures for comfort and system-gesture conflicts.", "Provide controller/keyboard fallbacks where the experience requires them."],
+      "queries": ["visionOS eye input", "visionOS hand gestures", "visionOS hover effect", "visionOS spatial controller"],
+      "sources": ["https://developer.apple.com/design/human-interface-guidelines/eyes", "https://developer.apple.com/design/human-interface-guidelines/gestures"]
+    },
+    "immersive-space": {
+      "title": "visionOS immersive spaces",
+      "aliases": ["immersive space", "full space", "shared space", "immersion", "passthrough"],
+      "considerations": ["Choose Shared Space vs Full Space and an immersion style deliberately.", "Sequence scene transitions explicitly; the last scene cannot always be dismissed.", "Handle passthrough, comfort, and transition timing.", "Test entering/exiting immersion and restoring the previous scene."],
+      "queries": ["visionOS immersive space", "visionOS immersion style", "visionOS Shared Space", "visionOS scene transition"],
+      "sources": ["https://developer.apple.com/documentation/visionos", "https://developer.apple.com/design/human-interface-guidelines/immersive-experiences"]
+    },
+    "shareplay": {
+      "title": "visionOS SharePlay",
+      "aliases": ["shareplay", "shared experience", "group session", "spatial persona"],
+      "considerations": ["Define what is synchronized and who is authoritative.", "Handle join/leave, late join, and reconnect.", "Test media/activity lifecycle and privacy boundaries.", "Verify the experience on multiple devices/participants."],
+      "queries": ["visionOS SharePlay", "visionOS group session", "SharePlay synchronization", "visionOS spatial persona"],
+      "sources": ["https://developer.apple.com/documentation/visionos", "https://developer.apple.com/documentation/groupactivities"]
+    },
+    "locomotion": {
+      "title": "Locomotion and comfort",
+      "aliases": ["locomotion", "teleport", "smooth locomotion", "snap turn", "comfort"],
+      "considerations": ["Offer teleport and/or smooth locomotion with speed and turning options.", "Provide snap turn, vignette, and comfort settings.", "Keep frame rate stable; judder is a comfort problem.", "Test seated/standing, height, reach, and recentering.", "Measure motion sickness with real users, not only in the Editor."],
+      "queries": ["VR locomotion", "comfort", "teleport", "snap turn", "vignette", "motion sickness"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "networking": {
+      "title": "VR networking and multiplayer",
+      "aliases": ["networking", "multiplayer", "multiplayer vr", "netcode", "matchmaking", "voice"],
+      "considerations": ["Choose authoritative server, relay, or peer topology before gameplay lock.", "Synchronize head/controller poses carefully; avoid sending every frame.", "Define latency, interpolation, and failure behavior.", "Test host/client, reconnect, voice, and network impairment on device.", "Budget bandwidth and CPU for avatars and voice."],
+      "queries": ["VR multiplayer", "netcode", "network latency", "avatar synchronization", "voice chat", "network impairment"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "persistence": {
+      "title": "Persistence and save data",
+      "aliases": ["save", "persistence", "cloud save", "progression", "anchors persistence"],
+      "considerations": ["Separate local save, cloud save, and spatial anchor persistence.", "Define schema/version migration and failure recovery.", "Handle offline, account switch, and storage full.", "Test app restart, device reboot, and update paths."],
+      "queries": ["VR save data", "cloud save", "anchor persistence", "progression", "storage"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "world-space-ui": {
+      "title": "World-space UI and text",
+      "aliases": ["ui", "world space ui", "text", "canvas", "legibility"],
+      "considerations": ["Choose world-space UI or spatial panels; avoid screen-space overlays in immersive scenes.", "Set physical size, distance, contrast, and text sharpness targets.", "Support controller, hand, gaze, and keyboard input where relevant.", "Test at the edges of the field of view and at the weakest resolution."],
+      "queries": ["world space UI", "text legibility", "canvas", "spatial panel", "interaction"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "lifecycle": {
+      "title": "App lifecycle and focus",
+      "aliases": ["lifecycle", "pause", "resume", "focus", "recenter", "surface loss"],
+      "considerations": ["Handle session state, Android lifecycle, focus loss, and surface loss explicitly.", "Restore swapchains and input after pause/resume.", "Test system menus, overlays, recenter, and controller disconnect.", "Do not assume the app is focused when reading input."],
+      "queries": ["OpenXR session state", "Android lifecycle", "input focus", "pause resume", "surface loss"],
+      "sources": ["https://registry.khronos.org/OpenXR/"]
+    },
+    "iap-store": {
+      "title": "IAP, entitlements, and achievements",
+      "aliases": ["iap", "in-app purchase", "entitlement", "achievement", "dlc", "monetization"],
+      "considerations": ["Use the platform's official entitlement/IAP service; do not invent receipt validation.", "Define restore-purchase and cross-device behavior.", "Test sandbox accounts, refunds, and offline cases.", "Check Store policy for digital goods and disclosure."],
+      "queries": ["IAP", "entitlement", "achievement", "restore purchases", "store policy"],
+      "sources": ["https://developers.meta.com/vr/documentation/", "https://developer.picoxr.com/document/"]
+    }
+  },
+  "checklists": {
+    "intake": [
+      "Define the product goal and the one experience the user must complete.",
+      "Name target devices, runtimes, and minimum OS versions.",
+      "Choose engine/runtime constraints and the team's existing skills.",
+      "List required capabilities and which are hard requirements vs nice-to-have.",
+      "Define distribution: store, enterprise, sideload, web, or prototype.",
+      "Set frame rate, resolution, comfort, and session-length targets.",
+      "Define online/offline behavior, accounts, privacy, and data retention.",
+      "Identify accessibility, localization, and content-rating requirements."
+    ],
+    "architecture": [
+      "Decide engine vs native runtime and document the tradeoff in an ADR.",
+      "Choose the XR runtime and loader strategy; record the exact versions.",
+      "Choose graphics API and rendering path; plan for the weakest target device.",
+      "Define input abstraction: actions, bindings, controller/hand fallback.",
+      "Define session and Android lifecycle handling.",
+      "Define scene scale, streaming, and memory budgets.",
+      "Isolate platform-specific code behind interfaces.",
+      "Define networking, persistence, analytics, and crash reporting boundaries.",
+      "Define accessibility and comfort settings from the start."
+    ],
+    "input": [
+      "Define action sets and bindings for every supported interaction profile.",
+      "Provide controller and hand-tracking fallback paths.",
+      "Define recentering, input focus, and pause behavior.",
+      "Define haptic feedback and a user disable option.",
+      "Validate raycast, grab, poke, and UI interaction thresholds.",
+      "Test input loss, reconnect, and runtime focus changes.",
+      "Document the mapping between product actions and platform bindings."
+    ],
+    "rendering": [
+      "Confirm color space, sRGB/linear, and compositor expectations.",
+      "Choose single-pass/multiview or another stereo path and measure it.",
+      "Set eye-buffer resolution, MSAA, and dynamic resolution policy.",
+      "Define swapchain formats and texture layouts.",
+      "Define composition layer order, alpha, depth, and visibility.",
+      "Plan late-latching and frame timing strategy.",
+      "Validate text clarity, panel orientation, and edge artifacts.",
+      "Test the lowest-end device before content lock."
+    ],
+    "performance": [
+      "Set a frame budget per target (CPU, GPU, compositor).",
+      "Profile draw calls, overdraw, shader cost, and texture memory.",
+      "Plan thermal soak tests and sustained-performance targets.",
+      "Move non-frame-critical work off the render thread.",
+      "Measure loading, streaming, and GC/allocations.",
+      "Define resolution scaling and quality tiers.",
+      "Capture traces on device, not only in the editor.",
+      "Define regression thresholds for CI/device tests."
+    ],
+    "comfort": [
+      "Choose locomotion and turning models with comfort options.",
+      "Provide snap turn, teleport, vignette, and speed settings as applicable.",
+      "Keep frame rate stable; avoid judder and late frames.",
+      "Validate camera height, horizon, IPD, and recentering.",
+      "Design for seated and standing play where relevant.",
+      "Test transitions, acceleration, and smooth motion.",
+      "Provide accessibility options for height, reach, and audio cues."
+    ],
+    "store": [
+      "Verify package name, signing, and store account ownership.",
+      "Audit manifest features, permissions, and target SDK.",
+      "Verify ARM64/64-bit and Android 16 KB page-size requirements.",
+      "Prepare privacy policy, data disclosure, and content rating.",
+      "Prepare screenshots, trailer, icon, and store metadata.",
+      "Validate controller support, hand tracking, and input claims.",
+      "Run the store's validation tooling before submission.",
+      "Test install, first run, update, and uninstall paths."
+    ],
+    "qa": [
+      "Build a device/runtime matrix and record exact versions.",
+      "Test cold start, resume, pause, focus loss, and shutdown.",
+      "Test tracking loss, controller reconnect, and hand/controller switching.",
+      "Run performance and thermal soak tests.",
+      "Test network loss, latency, and account expiry.",
+      "Test every supported input and comfort setting.",
+      "Run store validation and a clean-install pass.",
+      "Test accessibility and localization on device."
+    ],
+    "gameplay": [
+      "Define the core loop, session length, fail/retry behavior, and player pacing.",
+      "Set a frame budget by genre and target refresh rate; protect it during combat or interaction peaks.",
+      "Define grab, throw, two-hand, haptic, and physics interaction rules.",
+      "Define locomotion, turning, comfort, and accessibility options.",
+      "Define networking authority, latency behavior, reconnect, and host/client testing.",
+      "Define save/progression, IAP/entitlements, achievements, and restore-purchase behavior.",
+      "Instrument telemetry and playtest sessions with consent and privacy boundaries.",
+      "Test the full loop with real players before content lock."
+    ],
+    "release": [
+      "Freeze content and run the device matrix on release builds.",
+      "Run store validation for build, metadata, privacy, and input claims.",
+      "Verify install/update/uninstall and clean first-run behavior.",
+      "Prepare store assets, trailer, age rating, and release notes.",
+      "Confirm crash/telemetry/consent behavior on release builds.",
+      "Tag the build, record versions, and archive evidence.",
+      "Stage the rollout and define rollback/hotfix ownership."
+    ],
+    "visionos": [
+      "Start with a window; add a volume or immersive space only when content needs depth.",
+      "Set physical size, distance, safe areas, and window resizing behavior.",
+      "Use standard eye + pinch gestures before custom gestures; add hover/focus feedback.",
+      "Validate glass materials, typography, contrast, and accessibility.",
+      "Sequence scene transitions; the last scene cannot always be dismissed.",
+      "Profile RealityKit/SwiftUI rendering on Apple Vision Pro, not only the Mac simulator.",
+      "Test privacy/ARKit permissions, SharePlay, spatial audio, and App Store requirements."
+    ]
+  },
+  "troubleshooting": [
+    {
+      "id": "black-screen",
+      "title": "Black screen or no rendered image",
+      "symptoms": ["black screen", "nothing renders", "no image", "compositor black", "screen stays black"],
+      "causes": ["session not focused/visible", "swapchain acquire/wait/release misuse", "missing or invalid composition layer submission", "graphics binding mismatch", "Android surface/lifecycle loss", "wrong eye-buffer or format"],
+      "checks": ["Log the XR session state through FOCUSED", "Log xrBeginFrame/xrEndFrame and submitted layers", "Validate swapchain acquire/wait/release order", "Verify graphics binding and Android surface", "Check projection layer flags, view count, and pose", "Render a minimal clear-color frame to isolate content"],
+      "queries": ["session state FOCUSED", "xrEndFrame projection layer", "swapchain acquire wait release", "graphics binding", "Android surface"],
+      "nextTools": ["docs_search", "docs_fetch"]
+    },
+    {
+      "id": "app-crash-start",
+      "title": "App crashes on launch",
+      "symptoms": ["crash on start", "app closes immediately", "launch crash", "native crash"],
+      "causes": ["manifest/permission mismatch", "loader or runtime version mismatch", "ABI/native library packaging", "graphics binding initialization", "missing platform feature declaration"],
+      "checks": ["Collect logcat/native stack trace", "Verify supported ABI and 64-bit packaging", "Check loader/runtime/API versions", "Validate manifest features and permissions", "Test with the platform sample app"],
+      "queries": ["app crash on start", "OpenXR loader", "Android manifest", "native crash", "ABI"],
+      "nextTools": ["docs_search", "vr_compatibility"]
+    },
+    {
+      "id": "controllers-not-tracking",
+      "title": "Controllers not tracking or input not responding",
+      "symptoms": ["controller not tracking", "input not working", "controller missing", "buttons do nothing"],
+      "causes": ["action set not attached/synced", "interaction profile mismatch", "runtime input focus lost", "controller sleep/battery", "tracking origin or space issue"],
+      "checks": ["Confirm the action set is attached and synced", "Verify suggested bindings and interaction profile", "Check input focus and session state", "Test controller wake/battery and pairing", "Log action state and pose validity"],
+      "queries": ["action set attach", "sync actions", "interaction profile", "input focus", "controller tracking"],
+      "nextTools": ["docs_search", "vr_checklist"]
+    },
+    {
+      "id": "hand-tracking",
+      "title": "Hand tracking unavailable or unstable",
+      "symptoms": ["hand tracking not working", "hands not visible", "hand tracking lost", "pinch not detected"],
+      "causes": ["runtime/device support not enabled", "permission or feature flag missing", "lighting or occlusion", "interaction profile mismatch", "hand loss/regain handling"],
+      "checks": ["Confirm platform support and feature enablement", "Check permission/consent flow", "Test in good lighting", "Verify hand joint data and pinch thresholds", "Provide controller fallback"],
+      "queries": ["hand tracking", "hand tracking permission", "hand joints", "interaction profile"],
+      "nextTools": ["vr_capabilities", "docs_search"]
+    },
+    {
+      "id": "passthrough",
+      "title": "Passthrough not visible or incorrect",
+      "symptoms": ["passthrough black", "no camera view", "mixed reality not visible", "passthrough broken"],
+      "causes": ["feature not enabled", "camera permission missing", "composition layer order/alpha", "runtime/device unsupported", "environment or lighting"],
+      "checks": ["Verify feature and permission state", "Check layer order, alpha, and color space", "Test the platform passthrough sample", "Validate device/runtime support", "Test at different lighting levels"],
+      "queries": ["passthrough", "mixed reality", "camera permission", "composition layer"],
+      "nextTools": ["vr_capabilities", "docs_search"]
+    },
+    {
+      "id": "stutter-jitter",
+      "title": "Stutter, judder, or unstable frame rate",
+      "symptoms": ["stutter", "judder", "frame drops", "jitter", "laggy"],
+      "causes": ["over frame budget", "GC/allocations on frame thread", "draw calls/overdraw", "thermal throttling", "late-latching or pose prediction issues"],
+      "checks": ["Capture CPU/GPU frame timings on device", "Check GC and main-thread work", "Reduce draw calls/overdraw and measure", "Run a thermal soak", "Verify frame pacing and late-latching"],
+      "queries": ["frame timing", "performance", "thermal", "draw calls", "late latching"],
+      "nextTools": ["vr_checklist", "docs_search"]
+    },
+    {
+      "id": "build-install",
+      "title": "Build or install failure",
+      "symptoms": ["build failed", "install failed", "apk install", "gradle failure", "package error"],
+      "causes": ["signing/package name mismatch", "target/min SDK", "ABI or native library issue", "manifest merge conflict", "storage/ADB/device state"],
+      "checks": ["Read the full build/install error", "Verify signing, package name, and target SDK", "Check ABI and 64-bit requirements", "Inspect merged manifest", "Try a clean build and reinstall"],
+      "queries": ["build failed", "install failed", "Android manifest", "gradle", "ABI"],
+      "nextTools": ["docs_search", "vr_compatibility"]
+    },
+    {
+      "id": "store-rejection",
+      "title": "Store validation or submission rejection",
+      "symptoms": ["store rejected", "submission failed", "validation failed", "app review"],
+      "causes": ["manifest/permission mismatch", "privacy/data disclosure", "content rating", "64-bit/target API", "screenshots/metadata/input claims"],
+      "checks": ["Run the store validation tool", "Audit manifest/permissions and data disclosure", "Verify target API and 64-bit packaging", "Check screenshots/metadata/input claims", "Re-test clean install and first run"],
+      "queries": ["store submission", "manifest permission", "content rating", "64-bit", "privacy"],
+      "nextTools": ["vr_checklist", "docs_search"]
+    },
+    {
+      "id": "webxr-session",
+      "title": "WebXR session or feature unavailable",
+      "symptoms": ["webxr not supported", "immersive session failed", "webxr permission", "no xr session"],
+      "causes": ["browser/device support", "HTTPS/secure context", "permission denied", "feature not exposed", "session ended"],
+      "checks": ["Feature-detect navigator.xr and required features", "Verify HTTPS and secure context", "Handle permission denial", "Test the target browser/device", "Log session end events"],
+      "queries": ["WebXR session", "WebXR permissions", "navigator.xr", "immersive session"],
+      "nextTools": ["vr_capabilities", "docs_search"]
+    },
+    {
+      "id": "pcvr-link",
+      "title": "PC VR runtime, link, or streaming issue",
+      "symptoms": ["pc vr not connecting", "steamvr", "link", "streaming", "headset not found"],
+      "causes": ["runtime not installed/selected", "USB/Wi-Fi link", "GPU/driver", "OpenXR runtime mismatch", "headset sleep/permission"],
+      "checks": ["Confirm the active OpenXR runtime", "Test the official runtime sample", "Check cable/Wi-Fi and USB power", "Update GPU drivers and runtime", "Log loader/runtime selection"],
+      "queries": ["OpenXR runtime", "SteamVR", "PC VR", "link", "streaming"],
+      "nextTools": ["vr_compatibility", "docs_search"]
+    },
+    {
+      "id": "input-focus",
+      "title": "App loses input focus or pauses unexpectedly",
+      "symptoms": ["input focus lost", "app pauses", "menu button", "resume broken"],
+      "causes": ["session state transition", "Android lifecycle", "system overlay", "focus handling", "surface loss"],
+      "checks": ["Log session state transitions", "Handle pause/resume explicitly", "Test system overlays and menus", "Restore swapchains/surfaces", "Verify input focus before reading actions"],
+      "queries": ["session state", "input focus", "Android lifecycle", "pause resume", "surface loss"],
+      "nextTools": ["docs_search", "vr_checklist"]
+    },
+    {
+      "id": "multiplayer",
+      "title": "Multiplayer, networking, or voice failure",
+      "symptoms": ["multiplayer not working", "network disconnect", "voice chat", "host client", "latency", "rubberbanding"],
+      "causes": ["network topology or authority mismatch", "NAT/relay failure", "avatar synchronization", "latency/jitter", "voice permissions or audio route", "reconnect not implemented"],
+      "checks": ["Log connection, ownership, and latency state", "Test host and client separately", "Test packet loss and latency with the platform's network impairment tool", "Verify avatar/pose synchronization and interpolation", "Check voice permissions and device audio", "Test reconnect and host migration"],
+      "queries": ["VR multiplayer", "netcode", "latency", "network impairment", "avatar synchronization", "voice chat"],
+      "nextTools": ["vr_capabilities", "vr_checklist", "docs_search"]
+    },
+    {
+      "id": "locomotion-comfort",
+      "title": "Locomotion or comfort problem",
+      "symptoms": ["motion sickness", "comfort", "locomotion", "teleport", "snap turn", "judder"],
+      "causes": ["smooth acceleration", "unstable frame rate", "incorrect camera height", "lack of comfort options", "turning speed", "vignette missing"],
+      "checks": ["Measure frame rate and judder on device", "Offer teleport and snap turn", "Check camera height, horizon, and recenter", "Add vignette and speed options", "Playtest with real users", "Test seated and standing modes"],
+      "queries": ["VR comfort", "locomotion", "teleport", "snap turn", "motion sickness", "judder"],
+      "nextTools": ["vr_checklist", "vr_capabilities", "docs_search"]
+    },
+    {
+      "id": "world-space-ui",
+      "title": "World-space UI, text, or panel problem",
+      "symptoms": ["ui blurry", "text unreadable", "panel too far", "canvas", "world space ui", "raycast ui"],
+      "causes": ["wrong physical size/distance", "low text resolution", "screen-space overlay in immersive mode", "canvas orientation", "input raycast mismatch"],
+      "checks": ["Set physical size and viewing distance", "Increase text resolution and contrast", "Use world-space canvas for immersive UI", "Verify canvas orientation and raycast", "Test at edge of field of view", "Test controller, hand, and gaze input"],
+      "queries": ["world space UI", "text legibility", "canvas", "panel", "raycast"],
+      "nextTools": ["vr_checklist", "docs_search"]
+    },
+    {
+      "id": "visionos-scene",
+      "title": "visionOS window or immersive scene will not open",
+      "symptoms": ["visionos window not opening", "immersive space not opening", "cannot dismiss window", "last scene", "openImmersiveSpace fails"],
+      "causes": ["trying to dismiss the last visible scene", "missing scene id/value", "immersive space style or transition sequencing", "scene state restoration", "permission or runtime failure"],
+      "checks": ["Open the replacement scene before dismissing the current one", "Verify WindowGroup/Window and immersiveSpace ids", "Check the openImmersiveSpace result and console", "Test state restoration and relaunch", "Test on device/simulator with the exact visionOS runtime"],
+      "queries": ["visionOS openImmersiveSpace", "visionOS dismissWindow last scene", "visionOS scene transition", "visionOS state restoration"],
+      "nextTools": ["vr_checklist", "vr_guide", "docs_search"]
+    },
+    {
+      "id": "visionos-input",
+      "title": "visionOS eye, hand, hover, or gesture problem",
+      "symptoms": ["visionos hover not working", "pinch gesture", "hand input", "custom gesture conflict", "spatial controller"],
+      "causes": ["missing hover effect", "gesture conflict with system gesture", "custom gesture comfort", "input focus/session state", "unsupported spatial controller path"],
+      "checks": ["Verify the standard hover/focus response", "Test look-and-pinch before custom gestures", "Check system gesture conflicts", "Test controller/keyboard fallback", "Capture device evidence and the exact runtime"],
+      "queries": ["visionOS hover effect", "visionOS gestures", "visionOS spatial controller", "visionOS input focus"],
+      "nextTools": ["vr_capabilities", "vr_checklist", "docs_search"]
+    }
+  ],
+  "compatibility": {
+    "visionos": {
+      "title": "visionOS, Xcode, SwiftUI, and RealityKit",
+      "notes": ["Record the visionOS runtime, Xcode version, SwiftUI SDK, and RealityKit framework version separately.", "Xcode/visionOS SDK versions move quickly; check the current Apple release notes.", "A Mac simulator result is not a substitute for Apple Vision Pro device validation."],
+      "checks": ["Record xcodebuild -version and the selected Xcode path", "Record the visionOS simulator runtime and device OS", "Check SwiftUI/RealityKit API availability for the deployment target", "Re-run the device matrix after an Xcode upgrade"],
+      "queries": ["visionOS Xcode compatibility", "visionOS RealityKit version", "visionOS SwiftUI API availability", "Xcode visionOS release notes"],
+      "sources": ["https://developer.apple.com/documentation/visionos", "https://developer.apple.com/documentation/realitykit"]
+    },
+    "openxr": {
+      "title": "OpenXR specification and loader",
+      "notes": ["Specification version, loader version, runtime version, and app API version are separate.", "Enumerate extensions and check function pointers instead of assuming support.", "Runtime selection can change behavior on PC."],
+      "checks": ["Record XR_API_VERSION and loader version", "Enumerate instance/system extensions at runtime", "Verify function pointers and extension support", "Test with each target runtime", "Document minimum and tested versions"],
+      "queries": ["OpenXR loader", "XR_API_VERSION", "extension enumeration", "xrGetInstanceProcAddr", "runtime selection"],
+      "sources": ["https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html", "https://github.com/KhronosGroup/OpenXR-SDK"]
+    },
+    "pico": {
+      "title": "PICO SDK and runtime",
+      "notes": ["PICO documentation and SDK versions change frequently; align the project's target SDK and local knowledge version.", "PICO Spatial, Unity, Unreal, and native paths have separate version expectations."],
+      "checks": ["Record the target PICO OS and SDK version", "Align CLI knowledge/SDK versions", "Run the PICO validation/doctor flow", "Test on the exact target device", "Re-check capability pages for the chosen version"],
+      "queries": ["PICO SDK version", "PICO OpenXR", "PICO Spatial SDK", "PICO runtime"],
+      "sources": ["https://developer-cn.picoxr.com/document/"]
+    },
+    "meta": {
+      "title": "Meta SDK and runtime",
+      "notes": ["Meta Unity/Unreal/native SDKs have their own version and plugin requirements.", "Horizon OS runtime and app SDK versions should be recorded separately."],
+      "checks": ["Record the target Horizon OS and SDK versions", "Check plugin/package compatibility", "Test on the target Quest device", "Verify manifest/features against the current SDK", "Re-run store validation"],
+      "queries": ["Meta SDK version", "Meta OpenXR", "Horizon OS", "Quest SDK"],
+      "sources": ["https://developers.meta.com/vr/documentation/"]
+    },
+    "unity": {
+      "title": "Unity XR/OpenXR packages",
+      "notes": ["XR Plug-in Management, OpenXR plugin, and platform plugins must be version-aligned.", "IL2CPP/ARM64 and Android target SDK affect store and device compatibility."],
+      "checks": ["Record Unity, OpenXR plugin, and platform plugin versions", "Verify XR Plug-in Management settings", "Build with IL2CPP/ARM64", "Check target/min SDK and 16 KB page size", "Test a clean install"],
+      "queries": ["Unity OpenXR", "XR Plug-in Management", "Unity Android", "IL2CPP ARM64"],
+      "sources": ["https://docs.unity3d.com/Manual/XR.html"]
+    },
+    "unreal": {
+      "title": "Unreal XR/OpenXR plugins",
+      "notes": ["Engine version, OpenXR plugin, and platform plugin versions must be aligned.", "Android packaging and shader/content budgets affect compatibility."],
+      "checks": ["Record engine and XR plugin versions", "Verify Android SDK/NDK settings", "Package for the target ABI", "Test the platform sample", "Check store validation"],
+      "queries": ["Unreal OpenXR", "Unreal Android", "XR plugin", "packaging"],
+      "sources": ["https://dev.epicgames.com/documentation/en-us/unreal-engine/developing-for-xr-in-unreal-engine"]
+    },
+    "android": {
+      "title": "Android packaging and platform requirements",
+      "notes": ["Target SDK, 64-bit/ARM64, manifest features, and page-size alignment are common rejection/crash causes.", "XR apps still follow Android lifecycle and permission rules."],
+      "checks": ["Verify target/min SDK", "Build ARM64/64-bit", "Check 16 KB page-size compatibility", "Audit manifest features/permissions", "Test lifecycle and storage"],
+      "queries": ["Android XR", "16 KB page size", "ARM64", "Android manifest", "target SDK"],
+      "sources": ["https://developer.android.com/develop/xr", "https://developer.android.com/guide/practices/page-sizes"]
+    }
+  },
+  "migrations": [
+    {
+      "id": "unity-to-unreal",
+      "from": "unity",
+      "to": "unreal",
+      "phases": ["Inventory scenes, prefabs, materials, animation, input, and platform plugins", "Map rendering and lighting assumptions", "Rebuild input/action bindings", "Port UI and interaction patterns", "Re-profile on device", "Rebuild store/package configuration"],
+      "risks": ["shader/material behavior differences", "input and UI rebuild cost", "larger build size and longer iteration", "platform plugin gaps"],
+      "checks": ["Keep a feature parity matrix", "Port one vertical slice first", "Measure frame time and memory early", "Validate store packaging before content lock"],
+      "queries": ["Unity to Unreal XR", "Unreal OpenXR", "input mapping", "performance"]
+    },
+    {
+      "id": "unreal-to-unity",
+      "from": "unreal",
+      "to": "unity",
+      "phases": ["Inventory Blueprints, materials, animation, and platform plugins", "Map rendering features to Unity pipelines", "Rebuild input/action bindings", "Port UI and interaction patterns", "Re-profile on device", "Rebuild store/package configuration"],
+      "risks": ["rendering feature loss or rework", "Blueprint-to-C# rewrite cost", "asset pipeline differences", "plugin parity"],
+      "checks": ["Port a vertical slice before full migration", "Measure visual and performance parity", "Validate input and comfort behavior", "Test store packaging"],
+      "queries": ["Unreal to Unity XR", "Unity OpenXR", "input mapping", "performance"]
+    },
+    {
+      "id": "unity-to-openxr-native",
+      "from": "unity",
+      "to": "openxr-native",
+      "phases": ["Extract runtime, input, rendering, and content assumptions", "Choose graphics API and binding", "Rebuild session/lifecycle and swapchains", "Rebuild input/action layer", "Rebuild UI/content pipeline", "Build device test harness"],
+      "risks": ["highest engineering cost", "loss of editor iteration", "custom tooling and asset pipeline", "platform-specific integration"],
+      "checks": ["Start with a minimal frame loop and one layer", "Validate lifecycle and input before content", "Budget for tools and testing", "Keep an engine fallback until parity"],
+      "queries": ["OpenXR native", "graphics binding", "swapchain", "session lifecycle"]
+    },
+    {
+      "id": "meta-to-pico",
+      "from": "meta-quest",
+      "to": "pico",
+      "phases": ["Inventory platform-specific SDK calls and extensions", "Map capabilities and permissions", "Rebuild platform integration behind interfaces", "Port input bindings and store services", "Re-test performance and comfort", "Run PICO store validation"],
+      "risks": ["capability differences", "SDK/API differences", "store and account services", "controller/hand behavior differences"],
+      "checks": ["Build a capability parity table", "Isolate platform code behind interfaces", "Test each feature on the target PICO device", "Re-run store validation"],
+      "queries": ["PICO OpenXR", "PICO Spatial SDK", "Meta to PICO", "store submission"]
+    },
+    {
+      "id": "pico-to-meta",
+      "from": "pico",
+      "to": "meta-quest",
+      "phases": ["Inventory PICO-specific SDK calls and extensions", "Map capabilities and permissions", "Rebuild platform integration behind interfaces", "Port input bindings and store services", "Re-test performance and comfort", "Run Meta store validation"],
+      "risks": ["capability differences", "SDK/API differences", "store and account services", "device-specific behavior"],
+      "checks": ["Build a capability parity table", "Isolate platform code behind interfaces", "Test each feature on target Quest devices", "Re-run store validation"],
+      "queries": ["Meta OpenXR", "Meta SDK", "PICO to Meta", "store submission"]
+    },
+    {
+      "id": "pcvr-to-standalone",
+      "from": "pcvr",
+      "to": "standalone",
+      "phases": ["Measure GPU/CPU/memory headroom", "Define quality tiers and dynamic resolution", "Reduce content/shader/texture budgets", "Rebuild platform integration and input", "Test thermal and battery behavior", "Validate store packaging"],
+      "risks": ["large performance gap", "content and shader rework", "thermal throttling", "platform services"],
+      "checks": ["Profile the weakest device early", "Set hard budgets before content lock", "Test sustained performance", "Validate store requirements"],
+      "queries": ["mobile XR performance", "thermal", "dynamic resolution", "store packaging"]
+    },
+    {
+      "id": "webxr-to-native",
+      "from": "webxr",
+      "to": "openxr-native",
+      "phases": ["Inventory web rendering and input assumptions", "Choose native graphics API and runtime", "Rebuild session/lifecycle and rendering", "Rebuild input and UI", "Rebuild asset pipeline", "Test device/store packaging"],
+      "risks": ["loss of web iteration and distribution", "rendering/input rewrite", "platform integration", "content pipeline"],
+      "checks": ["Port a vertical slice", "Measure performance and visual parity", "Validate input and comfort", "Plan store distribution"],
+      "queries": ["WebXR to native", "OpenXR native", "rendering", "input"]
+    }
+  ]
+}

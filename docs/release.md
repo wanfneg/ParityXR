@@ -45,9 +45,17 @@ npm run test:corpus
 Expected:
 
 - Fixture tests pass without the corpus.
+- A stdio smoke test lists 20 tools, including the seven VR decision tools and
+  the seven official-tooling tools; `prompts/list` lists five prompts; the
+  visionOS importer smoke test passes.
+- `scripts/validate-data.mjs` passes (routes, guides, workflows, versions, and
+  registry/prompt names).
 - The distribution check reports no forbidden files.
 - `npm pack --dry-run` lists `LICENSE`, `NOTICE`, `ATTRIBUTION.md`, `README.md`,
-  `README.zh-CN.md`, `server.json`, the server entry points, and
+  `README.zh-CN.md`, `server.json`, the server entry points,
+  `knowledge/prompts.mjs`, `scripts/import-visionos.mjs`,
+  `data/vr-playbook.json`, `data/official-tooling.json`,
+  `data/official-guides.json`, `data/official-workflows.json`, and
   `knowledge/catalog/links.jsonl`.
 - The audit reports zero missing files, zero hash mismatches, and zero orphans.
 

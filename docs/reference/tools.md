@@ -1,11 +1,18 @@
 # MCP tool reference
 
-ParityXR exposes six tools over MCP. The same tools are available through the
-stdio server, the direct HTTP server, and the optional `fold` gateway.
+ParityXR exposes 20 tools over MCP: six documentation tools and fourteen VR
+development tools. The same tools are available through the stdio server, the
+direct HTTP server, and the optional `fold` gateway.
+
+The fourteen VR development tools are documented in [vr-tools.md](vr-tools.md):
+seven decision tools plus `vr_toolchain`, `vr_guide`, `vr_setup`, `vr_verify`,
+`vr_learn`, `vr_project_audit`, and `vr_doctor`. Official-tool setup and routing are documented in
+[official-tooling.md](official-tooling.md); user-controlled workflows are in
+[prompts.md](prompts.md). This page covers the six documentation tools.
 
 ## Namespaces and sources
 
-`namespace` is a data field stored in the index. The four values are:
+`namespace` is a data field stored in the index. The standard values are:
 
 | Namespace | Contents |
 |---|---|
@@ -13,17 +20,19 @@ stdio server, the direct HTTP server, and the optional `fold` gateway.
 | `pico` | PICO developer pages, pico-cli pages, and PICO-related GitHub entries. |
 | `openxr` | Khronos OpenXR specification sources, generated man pages, and related entries. |
 | `android` | Android platform pages. |
+| `visionos` | Optional local visionOS-Reference import (not bundled); see [visionos.md](visionos.md). |
 
 GitHub entries are folded into these namespaces; there is no separate `github`
 namespace. `engine` is a finer-grained field such as `spec`, `unity`, `unreal`,
-`native`, `spatial`, `pico-cli`, `webxr`, `repo`, `tool`, or `android`.
+`native`, `spatial`, `pico-cli`, `webxr`, `hig`, `swiftui`, `visionos`,
+`stepinto-vision`, `repo`, `tool`, or `android`.
 
 ## Common search arguments
 
 | Argument | Type | Required | Notes |
 |---|---|---|---|
 | `query` | string | yes | Natural-language or API query. |
-| `namespace` | string | no | `meta`, `pico`, `openxr`, or `android`. Available on `docs_search` only. |
+| `namespace` | string | no | `meta`, `pico`, `openxr`, `android`, or `visionos` (if imported). Available on `docs_search` only. |
 | `engine` | string | no | Exact-match engine filter. |
 | `version` | string | no | Exact-match version filter. Empty versions are not matched by a non-empty filter. |
 | `limit` | integer | no | 1–20; default 8. |
@@ -78,21 +87,31 @@ Convenience wrappers around `docs_search` with a fixed namespace. They accept
 
 ## `docs_fetch`
 
-Fetch one full document by exact `id`, `path`, or `url`.
+Fetch a bounded window of one document by exact `id`, `path`, or `url`.
 
 ```json
 {
   "name": "docs_fetch",
-  "arguments": { "key": "openxr:man/html/XrSwapchainCreateInfo.html" }
+  "arguments": {
+    "key": "openxr:man/html/XrSwapchainCreateInfo.html",
+    "maxChars": 20000,
+    "offset": 0
+  }
 }
 ```
 
 Resolution is exact string equality, tried in this order: `id`, `path`, `url`.
 There is no fuzzy or prefix matching. If no row matches, the tool returns an
-`isError: true` result with `Document not found: <key>`.
+`isError: true` result with `Document not found: <key>`. A missing `key`, or an
+`offset` past the end of the document, returns an actionable error instead of an
+empty successful body.
 
-The response includes the full `body` plus `id`, `title`, `namespace`, `engine`,
-`version`, `url`, `path`, `updated_at`, `fetched_at`, and `chars`.
+`maxChars` defaults to 20,000 (clamped to 1,000–200,000); `offset` defaults to 0.
+The response includes the `body` window plus `id`, `title`, `namespace`, `engine`,
+`version`, `url`, `path`, `updated_at`, `fetched_at`, and `chars`. `chars` is the
+indexed body length; `totalChars` is the current body length. `truncated` and
+`nextOffset` make continuation explicit. Continue with `offset: nextOffset` when
+`truncated` is true.
 
 ## `docs_stats`
 
@@ -127,7 +146,8 @@ to the bundled OpenXR starter reports `total: 1` with namespace `openxr`.
   for the whole query, then per-term `LIKE` fallbacks.
 - Results are ranked with `bm25(docs_fts, 0.0, 2.0, 1.0)`.
 - Snippets are a 320-character window around the best term cluster.
-- There is no pagination and no cursor.
+- Search has no pagination or cursor. `docs_fetch` uses explicit `offset` /
+  `nextOffset` windowing for large bodies.
 
 ## Transport and protocol
 
@@ -136,8 +156,8 @@ to the bundled OpenXR starter reports `total: 1` with namespace `openxr`.
 - Supported protocol versions: `2026-07-28`, `2025-11-25`, `2025-06-18`,
   `2025-03-26`, and `2024-11-05`.
 - If a client requests an unknown version, the server negotiates `2026-07-28`.
-- The HTTP server returns an `mcp-session-id` header. Sessions are in memory and
-  are not persisted.
+- The HTTP server echoes or assigns an `mcp-session-id` header but stores no
+  per-session state; requests are handled independently.
 
 ## Errors
 
@@ -159,6 +179,19 @@ vr__pico_docs_search
 vr__openxr_docs_search
 vr__docs_fetch
 vr__docs_stats
+vr__vr_plan
+vr__vr_capabilities
+vr__vr_compare
+vr__vr_checklist
+vr__vr_troubleshoot
+vr__vr_compatibility
+vr__vr_migration
+vr__vr_toolchain
+vr__vr_guide
+vr__vr_setup
+vr__vr_verify
+vr__vr_learn
+vr__vr_project_audit
 ```
 
 Meta and PICO upstream shims, when available, add `meta__*` and `pico__*` tools.

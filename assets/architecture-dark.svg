@@ -24,9 +24,9 @@
 
     <rect x="630" y="120" width="250" height="150" rx="6" fill="#111E29" stroke="#6E9BFF" stroke-width="1.8"/>
     <text x="650" y="150" fill="#F7F4EC" font-size="18" font-weight="650">ParityXR knowledge</text>
-    <text x="650" y="176" fill="#8D9CA9" font-size="12">6 MCP tools</text>
+    <text x="650" y="176" fill="#8D9CA9" font-size="12">20 MCP tools · 6 docs + 14 VR</text>
     <text x="650" y="196" fill="#8D9CA9" font-size="12">namespace · engine · version</text>
-    <text x="650" y="216" fill="#8D9CA9" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12">docs_search / docs_fetch</text>
+    <text x="650" y="216" fill="#8D9CA9" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12">docs_search / vr_plan / vr_troubleshoot</text>
     <text x="650" y="242" fill="#6E9BFF" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12">serverInfo.name = parityxr</text>
 
     <rect x="960" y="112" width="180" height="100" rx="6" fill="#111E29" stroke="#F0B35A" stroke-width="1.6"/>

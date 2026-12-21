@@ -62,8 +62,10 @@ flags take precedence where supported.
 | `--fold-bin` | platform default under `bin/` | fold binary or a command on `PATH`. |
 
 `scripts/start-knowledge.mjs` starts the knowledge server and the gateway. It
-does not start Meta/PICO shims. The gateway still exposes the six `vr__*`
-knowledge tools when those upstreams are absent.
+does not start Meta/PICO shims. The gateway still exposes the 19 `vr__*`
+knowledge tools when those upstreams are absent, including the VR development
+tools such as `vr__vr_plan`, `vr__vr_toolchain`, `vr__vr_guide`,
+`vr__vr_setup`, and `vr__vr_verify`.
 
 ## Gateway configuration
 

@@ -1,0 +1,527 @@
+{
+  "version": "0.3.0",
+  "tools": {
+    "metavr": {
+      "title": "Meta VR CLI (metavr)",
+      "summary": "Official Meta/Horizon OS CLI and stdio MCP server for documentation, Quest devices, logs, screenshots, UI automation, Perfetto, Store checks, and Meta agent skills.",
+      "prerequisites": [
+        "A terminal on macOS/Linux or PowerShell on Windows.",
+        "Node.js 18+ if using the npm/npx path; the native installer does not require Node.js.",
+        "An AI client that supports stdio MCP, if you want the agent to call metavr."
+      ],
+      "steps": [
+        {
+          "title": "Install the CLI",
+          "body": "Use the official installer or run it through npx. Prefer npx when you want the current release without a global install.",
+          "commands": [
+            "iwr -useb https://developers.meta.com/vr/install-cli/windows/ | iex",
+            "npx -y metavr@latest --version",
+            "npx -y metavr@latest init"
+          ],
+          "verify": ["metavr --version", "npx -y metavr@latest --version"]
+        },
+        {
+          "title": "Connect the MCP server",
+          "body": "The MCP transport is stdio. Register it with the client through metavr, or start it directly for a manual client entry.",
+          "commands": [
+            "npx -y metavr@latest mcp install <client>",
+            "npx -y metavr@latest mcp server"
+          ],
+          "verify": ["Ask the client to list tools and confirm vr_docs_search is visible."]
+        },
+        {
+          "title": "Verify documentation search",
+          "body": "Use the official docs tool first; do not answer Meta API or capability questions from memory.",
+          "commands": [
+            "npx -y metavr@latest docs search \"passthrough rendering\"",
+            "Use MCP tool vr_docs_search, then vr_docs_get_page for exact wording."
+          ],
+          "verify": ["The response includes a developers.meta.com URL and the returned page title."]
+        },
+        {
+          "title": "Verify device tooling",
+          "body": "Device commands need Developer Mode and a connected Quest. Docs and asset search do not need a device.",
+          "commands": [
+            "npx -y metavr@latest device list",
+            "npx -y metavr@latest device info <device-id>",
+            "npx -y metavr@latest doctor"
+          ],
+          "verify": ["device list shows the headset in the device state, not unauthorized/offline."]
+        }
+      ],
+      "usage": [
+        { "task": "Meta docs or API wording", "tool": "metavr.vr_docs_search", "example": "vr_docs_search({ query: \"passthrough\" })", "note": "Follow with vr_docs_get_page." },
+        { "task": "Quest logs", "tool": "metavr.device_logcat", "example": "device_logcat({ lines: 200 })", "note": "Needs a connected device." },
+        { "task": "Quest screenshot", "tool": "metavr.device_screenshot", "example": "device_screenshot({})", "note": "Returns an image block plus metadata." },
+        { "task": "Performance trace", "tool": "metavr.perf_trace_capture", "example": "perf_trace_capture({ duration: 5000 })", "note": "Analyze with perf_trace_analyze." },
+        { "task": "Store readiness", "tool": "metavr.store_submission_validate", "example": "store_submission_validate({})", "note": "Requires a signed-in Meta developer account for Store operations." }
+      ],
+      "troubleshooting": [
+        "If metavr is not found after the native install, open a new terminal or add %USERPROFILE%\\.metavr\\bin to PATH.",
+        "If the client cannot see tools, confirm the client entry uses stdio and restart the client after registration.",
+        "If the device is unauthorized, enable Developer Mode and accept the USB debugging prompt.",
+        "If a command needs Store access, run metavr auth login and complete the device-code flow."
+      ],
+      "warnings": [
+        "Do not expose the MCP server beyond loopback.",
+        "Follow the current metavr release notes for MCP credential and permission boundaries; do not infer them from older versions.",
+        "Meta device and Store operations are write actions; confirm with the user before running them."
+      ],
+      "sources": [
+        "https://developers.meta.com/vr/essentials/metavr-install/",
+        "https://developers.meta.com/vr/essentials/agent-skills/",
+        "https://github.com/meta-quest/agentic-tools"
+      ]
+    },
+    "pico-cli": {
+      "title": "PICO CLI (pico-cli / pico-dev-knowledge)",
+      "summary": "Official PICO CLI and MCP family for development knowledge, Spatial/Unity project setup, emulator, devices, apps, captures, logs, and performance.",
+      "prerequisites": [
+        "Node.js 20+ for the npm installation path.",
+        "npm and Git on PATH.",
+        "A PICO region: cn, row, or us.",
+        "A supported agent host if using pico-cli setup, or use pico-cli knowledge server directly after knowledge is installed."
+      ],
+      "steps": [
+        {
+          "title": "Install PICO CLI",
+          "body": "Install the official package and inspect the current setup contract.",
+          "commands": [
+            "npm install -g @picoxr/pico-cli",
+            "pico-cli --version",
+            "pico-cli setup --help",
+            "pico-cli project configure --help"
+          ],
+          "verify": ["pico-cli --version prints pico-cli/1.0.0 or newer."]
+        },
+        {
+          "title": "Run user-level setup",
+          "body": "setup installs the general plugin, shared tools, PICO development knowledge, and the user-level MCP entries. It changes user-level state; confirm the region and host first.",
+          "commands": [
+            "pico-cli setup --region <cn|row|us> --agent-tool <host> --yes",
+            "pico-cli knowledge list",
+            "pico-cli knowledge doctor"
+          ],
+          "verify": [
+            "pico-cli doctor --format json",
+            "pico-cli knowledge doctor reports a selected, usable graph.",
+            "pico-dev-knowledge is visible in the client catalog."
+          ]
+        },
+        {
+          "title": "Configure the project",
+          "body": "Install the Spatial or Unity platform plugin into the project. setup does not change project files; project configure does.",
+          "commands": [
+            "pico-cli project configure --platform <spatial|unity> --project <absolute-path> --yes",
+            "pico-cli project detect --project <absolute-path> --format json"
+          ],
+          "verify": ["project detect reports the expected platform, SDK, and knowledge selection."]
+        },
+        {
+          "title": "Start the knowledge MCP",
+          "body": "If the host does not load the registered pico-dev-knowledge entry, start the official stdio server directly.",
+          "commands": [
+            "pico-cli knowledge server"
+          ],
+          "verify": [
+            "The server advertises graph_stats, switch_workspace, and query_graph.",
+            "A graph_stats probe does not report an unavailable startup fallback."
+          ]
+        },
+        {
+          "title": "Use emulator and device workflows",
+          "body": "Use pico-cli high-level commands instead of raw ADB when possible.",
+          "commands": [
+            "pico-cli emulator status",
+            "pico-cli emulator start",
+            "pico-cli device list --format json",
+            "pico-cli app install <apk>",
+            "pico-cli app launch <package>",
+            "pico-cli log",
+            "pico-cli capture screenshot"
+          ],
+          "verify": ["The target device/emulator is online and the app is the foreground activity."]
+        }
+      ],
+      "usage": [
+        { "task": "PICO knowledge lookup", "tool": "pico-dev-knowledge.query_graph", "example": "query_graph({ question: \"hand tracking\", depth: 3, token_budget: 4000 })", "note": "Use switch_workspace only for cross-platform or cross-version queries, then restore the baseline." },
+        { "task": "Graph health", "tool": "pico-dev-knowledge.graph_stats", "example": "graph_stats({})", "note": "Check for startup fallback notes." },
+        { "task": "Switch knowledge version", "tool": "pico-dev-knowledge.switch_workspace", "example": "switch_workspace({ workspace: \"<absolute-workspace>\" })", "note": "Restore the baseline after the query." },
+        { "task": "Emulator lifecycle", "tool": "pico-cli emulator", "example": "pico-cli emulator start", "note": "Inspect emulator status before shell commands." },
+        { "task": "Device and app control", "tool": "pico-cli device/app", "example": "pico-cli device list --format json", "note": "Use explicit --device when multiple targets exist." }
+      ],
+      "troubleshooting": [
+        "If knowledge list says no knowledge is installed, run pico-cli setup or an authorized pico-cli knowledge pull/doctor --fix flow.",
+        "If graph_stats reports an unavailable connection, run pico-cli knowledge doctor and reconnect only pico-dev-knowledge.",
+        "If pico-cli setup was run for different hosts, rerun it with the complete host set; omitted hosts are removed.",
+        "If duplicate PICO MCP entries appear, disable the older plugin in the client instead of hand-editing files.",
+        "Do not use raw ADB when a supported pico-cli high-level command exists."
+      ],
+      "warnings": [
+        "pico-cli setup modifies user-level state and installs knowledge and shared tools; confirm before running it.",
+        "PICO warns against duplicate MCP registrations.",
+        "The knowledge graph can be large and the first MCP start can be slow.",
+        "Use the installed CLI help as the final authority for flags."
+      ],
+      "sources": [
+        "https://developer.picoxr.com/document/pico-cli/",
+        "https://developer.picoxr.com/document/pico-cli-installation-guide.md",
+        "https://github.com/Pico-Developer/PICO-Intelligent-Plugins"
+      ]
+    },
+    "unity-mcp": {
+      "title": "Unity MCP",
+      "summary": "Official Unity Editor MCP bridge for scenes, assets, scripts, Console, and Editor automation.",
+      "prerequisites": [
+        "Unity 6 / Unity 6000.0.66f2 or later for the Meta XR Unity MCP Extension path.",
+        "The Unity project open in the Editor.",
+        "The AI client installed and able to start a stdio relay."
+      ],
+      "steps": [
+        {
+          "title": "Install the Unity AI Assistant package",
+          "body": "Unity MCP is part of the Unity AI Assistant package. Install the package through the Unity Package Manager.",
+          "commands": [
+            "Window > Package Manager > Unity Registry > AI Assistant > Install",
+            "Check ProjectSettings/ProjectVersion.txt for the Editor version."
+          ],
+          "verify": ["Package Manager lists com.unity.ai.assistant."]
+        },
+        {
+          "title": "Enable the MCP bridge",
+          "body": "Open Project Settings > AI > Unity MCP and start the bridge. External client connections require approval.",
+          "commands": [
+            "Edit > Project Settings > AI > Unity MCP",
+            "Approve the pending client connection."
+          ],
+          "verify": ["The Unity MCP settings page shows the bridge running and the client connected."]
+        },
+        {
+          "title": "Add the Meta XR extension for Meta scenes",
+          "body": "For Meta-specific GameObjects, interactions, and teleport hotspots, install the official extension from GitHub.",
+          "commands": [
+            "Package Manager > + > Install package from git URL",
+            "https://github.com/meta-quest/Unity-MCP-Extensions.git"
+          ],
+          "verify": ["Project > Packages lists the Meta XR Unity MCP Extension."]
+        },
+        {
+          "title": "Connect the client",
+          "body": "The relay starts with the Editor bridge. Keep the client's stdio entry pointed at the Unity relay and approve the connection dialog.",
+          "commands": ["Start the AI client after the Editor bridge is running."],
+          "verify": ["The client lists Unity MCP tools and can read the scene hierarchy."]
+        }
+      ],
+      "usage": [
+        { "task": "Scene editing", "tool": "Unity MCP relay tools", "example": "Ask the agent to inspect the scene before changing objects.", "note": "The Editor must be running." },
+        { "task": "Meta interaction setup", "tool": "Meta XR Unity MCP Extension", "example": "Add a cube with distance grab enabled.", "note": "Requires the extension and Meta XR SDK v78+." },
+        { "task": "Script and Console", "tool": "Unity MCP relay tools", "example": "Read Console errors before editing scripts.", "note": "Use the official Editor bridge, not a file-only guess." }
+      ],
+      "troubleshooting": [
+        "If the connection dialog does not appear, check Project Settings > MCP Server > Other Connections and accept the pending connection.",
+        "If the client sees no tools, confirm the Editor is open and the bridge is running before reconnecting the client.",
+        "If the Meta extension crashes, check the Meta Quest Developer Feedback investigations."
+      ],
+      "warnings": [
+        "Direct external connections require explicit approval.",
+        "The Editor is a write surface; confirm scene changes.",
+        "Unity MCP is not a substitute for the project's Unity version and package setup."
+      ],
+      "sources": [
+        "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.6/manual/integration/unity-mcp-get-started.html",
+        "https://developers.meta.com/vr/documentation/unity/unity-mcp-extension/"
+      ]
+    },
+    "unreal-mcp": {
+      "title": "Unreal MCP",
+      "summary": "Official experimental Unreal Editor MCP server for toolsets, actors, Blueprints, materials, PCG, Niagara, Sequencer, and automation tests.",
+      "prerequisites": [
+        "Unreal Engine 5.9 or later with the experimental Unreal MCP plugin.",
+        "The Editor running with the project open.",
+        "An MCP client that supports Streamable HTTP."
+      ],
+      "steps": [
+        {
+          "title": "Enable the plugins",
+          "body": "Enable Unreal MCP and All Toolsets, then restart the Editor.",
+          "commands": [
+            "Edit > Plugins > search Unreal MCP > enable",
+            "Edit > Plugins > search All Toolsets > enable"
+          ],
+          "verify": ["The Plugins window shows both plugins enabled."]
+        },
+        {
+          "title": "Verify the HTTP server",
+          "body": "Auto Start Server is on by default and binds to http://127.0.0.1:8000/mcp.",
+          "commands": [
+            "Edit > Editor Preferences > Agentic Workflows > Model Context Protocol",
+            "Or run ModelContextProtocol.StartServer in the console."
+          ],
+          "verify": ["The Output Log shows the server URL and port, and no bind error."]
+        },
+        {
+          "title": "Connect the client",
+          "body": "Point the Streamable HTTP client at the Unreal endpoint. Tool search returns four discovery meta-tools by default.",
+          "commands": [
+            "http://127.0.0.1:8000/mcp",
+            "list_toolsets",
+            "describe_toolsets",
+            "describe_tools",
+            "call_tool"
+          ],
+          "verify": ["The client can call list_toolsets and see engine toolsets."]
+        }
+      ],
+      "usage": [
+        { "task": "Find a toolset", "tool": "list_toolsets", "example": "list_toolsets({})", "note": "Do not assume a tool is available before listing." },
+        { "task": "Inspect a tool set", "tool": "describe_toolsets", "example": "describe_toolsets({ names: [\"EditorToolset\"] })", "note": "Set include_schemas when you need parameters." },
+        { "task": "Run an editor action", "tool": "call_tool", "example": "call_tool({ tool: \"...\", arguments: {} })", "note": "Unreal MCP is experimental; verify the tool and arguments first." }
+      ],
+      "troubleshooting": [
+        "If the server cannot bind, change the port in Editor Preferences or pass -ModelContextProtocolPort=<port>.",
+        "If tools do not appear, run ModelContextProtocol.RefreshTools and reconnect the client.",
+        "If a source build cannot find the config, launch the client from the folder that contains .mcp.json."
+      ],
+      "warnings": [
+        "Unreal MCP is experimental in Unreal Engine 5.9; APIs and data formats can change.",
+        "It supports HTTP/SSE, not stdio.",
+        "There is no authentication layer; keep it on loopback.",
+        "Tool search returns discovery meta-tools by default, not every tool schema."
+      ],
+      "sources": [
+        "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor"
+      ]
+    },
+    "iwsdk": {
+      "title": "IWSDK Runtime MCP",
+      "summary": "Official WebXR/IWSDK runtime MCP for XR sessions, simulated hands/controllers, browser evidence, native scene files, ECS state, and UIKitML panels.",
+      "prerequisites": [
+        "An IWSDK WebXR project.",
+        "Node.js and the project CLI.",
+        "An active XR session and the in-page runtime bridge for runtime-dispatched tools."
+      ],
+      "steps": [
+        {
+          "title": "Inspect the tool catalog",
+          "body": "The installed CLI is the authority for current tool names and schemas.",
+          "commands": ["npx @iwsdk/cli mcp inspect", "npx @iwsdk/cli mcp inspect --tool scene_render_file"],
+          "verify": ["The inspect output lists xr_*, browser_*, scene_*, ecs_*, and ui_* groups."]
+        },
+        {
+          "title": "Start the runtime MCP",
+          "body": "Run the IWSDK MCP server and connect the client to it. Runtime tools require the XR session bridge.",
+          "commands": ["npx @iwsdk/cli mcp stdio"],
+          "verify": ["xr_get_session_status returns a session state; call xr_accept_session if offered."]
+        },
+        {
+          "title": "Verify browser and scene evidence",
+          "body": "Use browser screenshots, console logs, scene state, and ECS snapshots instead of guessing from source files.",
+          "commands": [
+            "browser_screenshot({})",
+            "browser_get_console_logs({ count: 100 })",
+            "scene_get_state({})",
+            "ecs_snapshot({ label: \"baseline\" })"
+          ],
+          "verify": ["The result includes local artifact paths and structured diagnostics."]
+        }
+      ],
+      "usage": [
+        { "task": "Check XR session", "tool": "iwsdk.xr_get_session_status", "example": "xr_get_session_status({})", "note": "Accept an offered session before pose assertions." },
+        { "task": "Simulate hand gesture", "tool": "iwsdk.xr_run_sequence", "example": "xr_run_sequence({ steps: [...] })", "note": "Use xr_list_targets to find valid targets." },
+        { "task": "Browser evidence", "tool": "iwsdk.browser_screenshot", "example": "browser_screenshot({})", "note": "Implications: host-browser diagnostic, not device-calibrated." },
+        { "task": "ECS inspection", "tool": "iwsdk.ecs_snapshot", "example": "ecs_snapshot({ label: \"before\" })", "note": "Pause/step only when deterministic state is needed." }
+      ],
+      "troubleshooting": [
+        "If runtime tools are unavailable, confirm the XR session and in-page bridge.",
+        "If a browser command times out, retry after the managed browser relaunches.",
+        "If a target is stale, capture a fresh browser snapshot or scene state.",
+        "On a physical device, verify targeted hand sequences before relying on target names."
+      ],
+      "warnings": [
+        "Host-browser profiles are not device-calibrated performance measurements.",
+        "Some tools write artifacts or change runtime state; confirm interactive actions.",
+        "The installed CLI is authoritative for current schemas."
+      ],
+      "sources": [
+        "https://developers.meta.com/vr/documentation/iwsdk/ai/mcp-tools/",
+        "https://immersiveweb.dev/"
+      ]
+    },
+    "adb": {
+      "title": "Android Debug Bridge (adb)",
+      "summary": "Android platform tool for device discovery, installation, logs, shell, and file transfer. Prefer metavr or pico-cli high-level commands for VR-specific workflows.",
+      "prerequisites": [
+        "Android SDK Platform-Tools installed.",
+        "USB debugging or wireless debugging enabled on the device.",
+        "The vendor driver/authorization accepted."
+      ],
+      "steps": [
+        {
+          "title": "Install platform-tools",
+          "body": "Install the Android SDK Platform-Tools from the official Android developer site or Android Studio.",
+          "commands": ["adb version", "adb devices"],
+          "verify": ["adb devices lists the target as device, not unauthorized/offline."]
+        },
+        {
+          "title": "Prefer vendor CLIs",
+          "body": "For Quest, use metavr device/app/log tools. For PICO, use pico-cli device/app/log tools. Use raw adb as a fallback.",
+          "commands": [
+            "npx -y metavr@latest device list",
+            "pico-cli device list --format json"
+          ],
+          "verify": ["The vendor CLI reports the device and exposes the needed high-level action."]
+        },
+        {
+          "title": "Use raw adb only for gaps",
+          "body": "Raw adb is appropriate when the vendor CLI lacks the operation or when the user explicitly needs low-level access.",
+          "commands": ["adb logcat", "adb install -r <apk>", "adb shell <command>"],
+          "verify": ["Prefer the vendor command for the same operation when one exists."]
+        }
+      ],
+      "usage": [
+        { "task": "Device list", "tool": "adb", "example": "adb devices -l", "note": "Prefer metavr/pico-cli for VR workflows." },
+        { "task": "Logs", "tool": "adb", "example": "adb logcat -d", "note": "metavr/pico-cli provide higher-level log helpers." },
+        { "task": "Install", "tool": "adb", "example": "adb install -r <apk>", "note": "Vendor CLIs can install and launch with app-specific checks." }
+      ],
+      "troubleshooting": [
+        "If unauthorized, accept the USB debugging prompt and reconnect the cable.",
+        "If no device appears, install the vendor USB driver and check the cable.",
+        "If multiple devices are connected, pass -s <serial>.",
+        "Do not use adb to bypass vendor-specific device setup or permissions."
+      ],
+      "warnings": [
+        "adb has no authentication beyond USB debugging authorization.",
+        "Shell commands can change device state; confirm before running.",
+        "Prefer official vendor CLIs for VR-specific operations."
+      ],
+      "sources": [
+        "https://developer.android.com/tools/adb",
+        "https://developer.android.com/develop/xr"
+      ]
+    },
+    "xcode": {
+      "title": "Xcode visionOS toolchain",
+      "summary": "Apple's required build, simulator/device, SwiftUI/RealityKit, and Instruments toolchain for visionOS. Xcode is not an MCP server; ParityXR routes to it and to the local visionOS reference.",
+      "prerequisites": [
+        "A Mac with Apple silicon and a supported macOS version.",
+        "Xcode installed and selected with xcode-select.",
+        "A visionOS simulator runtime, or a registered Apple Vision Pro for device testing.",
+        "An Apple developer team for device signing and App Store distribution."
+      ],
+      "steps": [
+        {
+          "title": "Verify Xcode",
+          "body": "Confirm Xcode and the command-line tools before opening the project.",
+          "commands": ["xcodebuild -version", "xcode-select -p", "xcrun simctl list devicetypes"],
+          "verify": ["xcodebuild reports a version and the selected developer directory points at Xcode."]
+        },
+        {
+          "title": "Create or open the visionOS project",
+          "body": "Use Xcode's visionOS app template or add a visionOS destination to an existing SwiftUI project. Start with a window before adding volumes or immersive spaces.",
+          "commands": ["open MyVisionApp.xcodeproj"],
+          "verify": ["The scheme lists a visionOS simulator or Apple Vision Pro destination."]
+        },
+        {
+          "title": "Build and run",
+          "body": "Use xcodebuild or Xcode. The simulator is useful for layout/iteration; device testing is required for input, comfort, performance, and privacy behavior.",
+          "commands": [
+            "xcodebuild -scheme MyVisionApp -destination 'platform=visionOS Simulator,name=Apple Vision Pro' build",
+            "xcrun simctl list devices"
+          ],
+          "verify": ["The build succeeds and the app launches on the selected simulator or device."]
+        },
+        {
+          "title": "Profile and verify",
+          "body": "Use Xcode Instruments and device evidence for frame time, GPU, SwiftUI compositing, RealityKit materials, and memory. Do not treat a Mac preview as device performance evidence.",
+          "commands": ["Open Xcode > Open Developer Tool > Instruments", "Capture a device session with the target scene."],
+          "verify": ["The profile names the device/runtime, scene, frame budget, and the measured bottleneck."]
+        },
+        {
+          "title": "Use the local visionOS reference",
+          "body": "Import the user-supplied visionOS-Reference directory into a separate local index. Do not redistribute Apple or stepinto.vision full text.",
+          "commands": [
+            "node scripts/import-visionos.mjs --source ./visionOS-Reference",
+            "node knowledge/build-index.mjs --manifest knowledge/manifest-visionos.jsonl --out knowledge/visionos-index.sqlite --summary knowledge/visionos-index.json"
+          ],
+          "verify": ["docs_search with namespace=visionos returns the expected HIG, SwiftUI, or visionOS article."]
+        }
+      ],
+      "usage": [
+        "Ask for a visionOS implementation plan; call vr_guide with platform visionos and engine visionos-native.",
+        "Call vr_toolchain to see whether this host is macOS with Xcode.",
+        "Use docs_search(namespace='visionos') and docs_fetch for the imported local reference.",
+        "Verify API/behavior against the SOURCE URL; the local archive is a snapshot."
+      ],
+      "troubleshooting": [
+        "Windows/Linux cannot build visionOS apps; use a Mac with Apple silicon.",
+        "If no simulator appears, install the visionOS runtime in Xcode Settings > Platforms.",
+        "If device signing fails, select a development team and provisioning profile.",
+        "If a scene transition fails, open the replacement scene before dismissing the last visible scene."
+      ],
+      "warnings": [
+        "Apple documentation and stepinto.vision articles remain subject to their original copyright and terms.",
+        "The local reference is a snapshot; verify exact API behavior against the SOURCE URL.",
+        "Xcode, visionOS, and RealityKit versions change; record the exact versions used."
+      ],
+      "sources": [
+        "https://developer.apple.com/documentation/visionos",
+        "https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos",
+        "https://developer.apple.com/documentation/realitykit"
+      ]
+    },
+    "fold": {
+      "title": "fold / fold-stdio",
+      "summary": "Optional MCP gateway for federation, namespace routing, policy, audit, and HTTP upstreams. fold does not execute stdio servers; fold-stdio is the required sidecar.",
+      "prerequisites": [
+        "The fold binary.",
+        "fold-stdio for any stdio MCP server.",
+        "A loopback or authenticated deployment."
+      ],
+      "steps": [
+        {
+          "title": "Validate the gateway config",
+          "body": "fold config only accepts HTTP URLs. Validate before starting.",
+          "commands": ["fold --version", "fold --validate --config fold.config.json", "fold --schema"],
+          "verify": ["fold --validate exits successfully."]
+        },
+        {
+          "title": "Bridge a stdio server",
+          "body": "Start fold-stdio with the official stdio command fixed at argv, then point a fold upstream at the shim's /mcp URL.",
+          "commands": [
+            "fold-stdio --port 8091 -- npx -y metavr@latest mcp server",
+            "fold-stdio --port 8092 -- pico-cli knowledge server",
+            "fold --config fold.config.json --port 8080"
+          ],
+          "verify": ["curl http://127.0.0.1:8091/health", "curl http://127.0.0.1:8080/health"]
+        },
+        {
+          "title": "Configure the client",
+          "body": "Point the client at the gateway /mcp endpoint. If the gateway has multiple upstreams, every tool is namespaced as {namespace}__{name}.",
+          "commands": ["http://127.0.0.1:8080/mcp"],
+          "verify": ["The client lists namespaced tools and can call the knowledge upstream."]
+        }
+      ],
+      "usage": [
+        { "task": "Federate HTTP MCP servers", "tool": "fold", "example": "Add upstream entries with namespaces.", "note": "HTTP only." },
+        { "task": "Bridge stdio MCP", "tool": "fold-stdio", "example": "fold-stdio --port 8091 -- <command>", "note": "The command is fixed at shim startup." },
+        { "task": "Apply policy/audit", "tool": "fold", "example": "Configure policy and audit sinks in fold.config.json.", "note": "Do not expose without auth." }
+      ],
+      "troubleshooting": [
+        "If fold cannot see a stdio server, confirm fold-stdio is running and the upstream URL is the shim's /mcp endpoint.",
+        "If fold-stdio is missing on Windows, use direct official MCP server configuration instead.",
+        "If tools are prefixed unexpectedly, check the upstream namespace.",
+        "If health is degraded, check the upstream /health endpoints."
+      ],
+      "warnings": [
+        "fold never runs a process; stdio is not a config field.",
+        "fold-stdio executes the child command fixed at startup; keep it on loopback or use a bearer token.",
+        "Namespaces are required with multiple upstreams.",
+        "Do not expose a local gateway without authentication."
+      ],
+      "sources": [
+        "https://docs.fold.run/stdio/",
+        "https://docs.fold.run/configuration/"
+      ]
+    }
+  }
+}

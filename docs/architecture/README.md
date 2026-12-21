@@ -7,6 +7,13 @@ This directory is for architecture decisions that should be made before writing
 VR/XR application code: engine/runtime choice, rendering and composition, input,
 media, lifecycle, permissions, and cross-platform boundaries.
 
+The same workflow is available through the MCP server as the read-only `vr_*`
+tools — `vr_plan`, `vr_capabilities`, `vr_compare`, `vr_checklist`,
+`vr_troubleshoot`, `vr_compatibility`, `vr_migration`, `vr_toolchain`,
+`vr_guide`, `vr_setup`, `vr_verify`, `vr_learn`, and `vr_project_audit`. See
+[VR development tools](../reference/vr-tools.md) and
+[official toolchain routing](../reference/official-tooling.md).
+
 ## Files
 
 - [intake.md](intake.md) — requirement clarification checklist for a new project.
@@ -30,5 +37,6 @@ media, lifecycle, permissions, and cross-platform boundaries.
 ## Roadmap
 
 - Add WebSpatial, PICO Spatial, and Godot playbooks.
-- Build a platform × engine × capability matrix with cited sources.
+- Expand the curated platform × engine × capability matrix with cited sources
+  behind `vr_capabilities`.
 - Add an architecture evaluation set separate from the API evaluation set.

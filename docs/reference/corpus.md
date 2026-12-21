@@ -59,6 +59,29 @@ namespace totals are larger than the per-source documentation totals.
 | `android` | 4 |
 | **Total** | **5,965** |
 
+A local `visionos` namespace is available after importing a user-supplied
+`visionOS-Reference` directory; it is intentionally excluded from this snapshot
+and from the npm package.
+
+## Optional visionOS reference
+
+A user-supplied `visionOS-Reference` library can be imported as an optional
+`visionos` namespace; it is not part of the 5,965-document snapshot and is not
+redistributed. The importer produces a local manifest and normalized Markdown
+under `knowledge/corpus/visionos/`, both ignored by git:
+
+```bash
+node scripts/import-visionos.mjs --source /path/to/visionOS-Reference
+node knowledge/build-index.mjs \
+  --manifest knowledge/manifest-visionos.jsonl \
+  --out knowledge/visionos-index.sqlite \
+  --summary knowledge/visionos-index.json
+```
+
+Then use `docs_search(namespace="visionos")` or set `PARITYXR_INDEX` to that
+index. See [visionos.md](visionos.md) for the source layout, licensing rules,
+counts, and the Xcode toolchain route.
+
 ## Manifest format
 
 The index is built from one or more JSONL manifests. Each line is an object:

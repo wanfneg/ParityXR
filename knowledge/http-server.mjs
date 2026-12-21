@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { openIndex, defaultIndexPath, searchDocs, fetchDoc, stats } from "./lib.mjs";
+import { openIndex, defaultIndexPath, stats } from "./lib.mjs";
+import { createToolRegistry } from "./tool-registry.mjs";
 
 const HELP = [
   "Usage: parityxr-http [options]",
@@ -26,7 +27,7 @@ const HELP = [
   "  PARITYXR_CORS_ORIGIN    Optional CORS response origin.",
   "  PARITYXR_MAX_BODY_BYTES Request body limit (default: 8388608).",
   "",
-  "The repository does not bundle an index. Build one with:",
+  "The package includes a one-document OpenXR starter index. For Meta/PICO/Android or the full corpus, build one with:",
   "  node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>",
 ].join("\n");
 
@@ -69,7 +70,6 @@ const MAX_BODY = Number(process.env.PARITYXR_MAX_BODY_BYTES || 8 * 1024 * 1024);
 const SUPPORTED_PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER_NAME = "parityxr";
 const SERVER_VERSION = packageVersion();
-const sessions = new Set();
 
 function authorized(req) {
   if (!AUTH_TOKEN) return true;
@@ -78,61 +78,7 @@ function authorized(req) {
   return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
-const searchProps = {
-  query: { type: "string", description: "Natural-language or API query." },
-  engine: { type: "string", description: "Optional engine filter: native, unity, unreal, spatial, pico-cli, spec." },
-  version: { type: "string", description: "Optional exact documentation version filter." },
-  limit: { type: "integer", minimum: 1, maximum: 20, description: "Max results (default 8)." },
-};
-const searchSchema = { type: "object", properties: searchProps, required: ["query"] };
-
-const tools = [
-  {
-    name: "docs_search",
-    description: "Search the local VR corpus (Meta + PICO + OpenXR + Android). Returns title, namespace, version, URL and a snippet. Call docs_fetch for exact wording; cite the returned URL/version.",
-    inputSchema: { type: "object", properties: Object.assign({ namespace: { type: "string", enum: ["meta", "pico", "openxr", "android"] } }, searchProps), required: ["query"] },
-  },
-  {
-    name: "meta_docs_search",
-    description: "Search only Meta Horizon OS documentation. Cite the returned URL/version.",
-    inputSchema: searchSchema,
-  },
-  {
-    name: "pico_docs_search",
-    description: "Search only PICO developer documentation. Cite the returned URL/version.",
-    inputSchema: searchSchema,
-  },
-  {
-    name: "openxr_docs_search",
-    description: "Search only the Khronos OpenXR specification sources. Cite the returned source URL and spec version.",
-    inputSchema: searchSchema,
-  },
-  {
-    name: "docs_fetch",
-    description: "Fetch the full local text of a document by id, path, or URL. Use after search when an API behavior question needs exact wording.",
-    inputSchema: { type: "object", properties: { key: { type: "string", description: "Document id, source path, or URL returned by search." } }, required: ["key"] },
-  },
-  {
-    name: "docs_stats",
-    description: "Show corpus counts by namespace and engine.",
-    inputSchema: { type: "object", properties: {} },
-  },
-];
-
-function callTool(name, args) {
-  const input = args || {};
-  if (name === "docs_search") return searchDocs(db, input.query, { namespace: input.namespace, engine: input.engine, version: input.version, limit: input.limit });
-  if (name === "meta_docs_search") return searchDocs(db, input.query, { namespace: "meta", engine: input.engine, version: input.version, limit: input.limit });
-  if (name === "pico_docs_search") return searchDocs(db, input.query, { namespace: "pico", engine: input.engine, version: input.version, limit: input.limit });
-  if (name === "openxr_docs_search") return searchDocs(db, input.query, { namespace: "openxr", engine: input.engine, version: input.version, limit: input.limit });
-  if (name === "docs_fetch") {
-    const row = fetchDoc(db, input.key);
-    if (!row) throw new Error("Document not found: " + input.key);
-    return row;
-  }
-  if (name === "docs_stats") return stats(db);
-  throw new Error("Unknown tool: " + name);
-}
+const registry = createToolRegistry(db);
 
 function sendJson(res, status, payload, session) {
   const text = JSON.stringify(payload);
@@ -159,15 +105,27 @@ function handleRpc(message, session) {
   if (message.method === "initialize") {
     const requested = message.params && message.params.protocolVersion;
     const protocolVersion = SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0];
-    return { jsonrpc: "2.0", id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: SERVER_NAME, version: SERVER_VERSION }, instructions: "Search the local ParityXR VR documentation corpus. Use docs_search first, then docs_fetch for exact wording; cite namespace, URL and version." } };
+    return { jsonrpc: "2.0", id, result: { protocolVersion, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: SERVER_NAME, version: SERVER_VERSION }, instructions: registry.instructions } };
+  }
+  if (message.method === "server/discover") {
+    return { jsonrpc: "2.0", id, result: { protocolVersion: SUPPORTED_PROTOCOLS[0], capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: SERVER_NAME, version: SERVER_VERSION }, instructions: registry.instructions } };
   }
   if (message.method === "notifications/initialized" || message.method === "notifications/cancelled") return null;
   if (message.method === "ping") return { jsonrpc: "2.0", id, result: {} };
-  if (message.method === "tools/list") return { jsonrpc: "2.0", id, result: { tools } };
+  if (message.method === "tools/list") return { jsonrpc: "2.0", id, result: { tools: registry.tools } };
+  if (message.method === "prompts/list") return { jsonrpc: "2.0", id, result: { prompts: registry.prompts } };
+  if (message.method === "prompts/get") {
+    const params = message.params || {};
+    try {
+      return { jsonrpc: "2.0", id, result: registry.getPrompt(params.name, params.arguments) };
+    } catch (error) {
+      return { jsonrpc: "2.0", id, error: { code: -32602, message: String(error.message || error) } };
+    }
+  }
   if (message.method === "tools/call") {
     const params = message.params || {};
     try {
-      const data = callTool(params.name, params.arguments);
+      const data = registry.callTool(params.name, params.arguments);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], isError: false } };
     } catch (error) {
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: String(error.message || error) }], isError: true } };
@@ -205,7 +163,6 @@ const server = http.createServer(async (req, res) => {
     try { message = JSON.parse(body); } catch (error) { return sendJson(res, 400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }); }
     const incomingSession = req.headers["mcp-session-id"];
     const session = incomingSession || randomUUID();
-    sessions.add(session);
     const response = handleRpc(message, session);
     if (!response) { res.writeHead(202, { "mcp-session-id": session }); res.end(); return; }
     return sendJson(res, 200, response, session);

@@ -53,7 +53,7 @@ async function main() {
   }
 
   const vr = tools.filter((tool) => String(tool.name || "").startsWith("vr__"));
-  record("vr__ tools", vr.length >= 1, vr.map((tool) => tool.name).slice(0, 8).join(", ") || "none");
+  record("vr__ tools", vr.length >= 19, vr.length + " tool(s): " + (vr.map((tool) => tool.name).slice(0, 8).join(", ") || "none"));
   const meta = tools.filter((tool) => String(tool.name || "").startsWith("meta__")).length;
   const pico = tools.filter((tool) => String(tool.name || "").startsWith("pico__")).length;
   if (!json) console.log("      meta=" + meta + " pico=" + pico + " (degraded is expected until fold-stdio shims run)");

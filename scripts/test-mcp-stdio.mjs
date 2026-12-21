@@ -57,11 +57,11 @@ try {
 
   const list = await call("tools/list", {});
   const names = (list.tools || []).map((t) => t.name);
-  assert(names.length === 6, "expected 6 tools, got " + names.length);
-  for (const name of ["docs_search", "meta_docs_search", "pico_docs_search", "openxr_docs_search", "docs_fetch", "docs_stats"]) {
+  assert(names.length === 20, "expected 20 tools, got " + names.length);
+  for (const name of ["docs_search", "meta_docs_search", "pico_docs_search", "openxr_docs_search", "docs_fetch", "docs_stats", "vr_plan", "vr_capabilities", "vr_compare", "vr_checklist", "vr_troubleshoot", "vr_compatibility", "vr_migration", "vr_toolchain", "vr_guide", "vr_setup", "vr_verify", "vr_learn", "vr_project_audit", "vr_doctor"]) {
     assert(names.includes(name), "missing tool " + name);
   }
-  console.log("PASS tools/list 6 tools");
+  console.log("PASS tools/list 20 tools");
 
   const stats = JSON.parse(textOf(await call("tools/call", { name: "docs_stats", arguments: {} })));
   assert(stats.total >= 3633, "unexpected corpus total " + stats.total);
@@ -80,6 +80,13 @@ try {
   })));
   assert(String(fetched.body || "").includes("SUPPORTS_GLTF_2_0_SUBSET_2"), "docs_fetch body missing enum");
   console.log("PASS docs_fetch body");
+
+  const vrPlan = JSON.parse(textOf(await call("tools/call", {
+    name: "vr_plan",
+    arguments: { project: "Build a VR training app", targetPlatforms: ["meta-quest"], teamSkills: ["unity"] },
+  })));
+  assert(Array.isArray(vrPlan.candidates) && vrPlan.candidates.length >= 3, "vr_plan candidates missing");
+  console.log("PASS vr_plan");
 
   const unknown = await call("tools/call", { name: "no_such_tool", arguments: {} });
   assert(unknown.isError === true, "unknown tool should be isError");

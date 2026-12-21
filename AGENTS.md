@@ -80,11 +80,28 @@ ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数�
 - `meta` 与 `pico` **平级**，不设默认优先。
 - `vr` 是 fold 中承载本地知识服务的命名空间（`vr__docs_search` 等）；`openxr` 是知识条目内部的数据命名空间；两者与 `meta` / `pico` 平级，不混用。
 
-### 3.2 检索工作流
+### 3.2 检索与开发决策工作流
 
-- **先搜索 → 再 fetch → 后回答**。
+- 开发类问题先走 `vr_*`：选型/架构用 `vr_plan`，能力用 `vr_capabilities`，对比用
+  `vr_compare`，阶段检查用 `vr_checklist`，排障用 `vr_troubleshoot`，版本用
+  `vr_compatibility`，迁移用 `vr_migration`。
+- 官方工具优先：先 `vr_toolchain` 判断 metavr / pico-cli / Unity MCP / Unreal MCP /
+  IWSDK 是否可用；结论先用 `vr_verify`，再调用对应官方工具。官方工具缺失时明确报告
+  并给出安装/重连命令，不要凭记忆补。
+- 实现类问题先 `vr_guide`，安装/连接用 `vr_setup`（可带 `client` 生成客户端配置），
+  项目缺口用 `vr_project_audit`，教程路径用 `vr_learn`；索引/工具列表/MCP 配置异常
+  先用 `vr_doctor` 自检。
+- 游戏项目额外覆盖 multiplayer、locomotion/comfort、grab/throw、SDK upgrade、
+  playtest/QA、world-space UI；性能阶段使用 `vr_checklist` 的 `performanceBudget`。
+- visionOS/Apple Vision Pro：先 `vr_setup(tool="xcode")` 和 `vr_guide(platform="visionos",
+  engine="visionos-native")`；本地 `visionOS-Reference` 用 `scripts/import-visionos.mjs`
+  导入为 `visionos` 命名空间，不把第三方全文提交入库。
+- 精确 API、权限、flag、版本措辞：**先搜索 → 再 fetch → 后回答**。
 - **不允许仅凭搜索片段**给出确定性 API 结论。
 - API 行为类问题**必须 fetch 规范页面或 API 详情**后再回答。
+- `vr_*` 返回的 `evidence` 为空只表示本地语料未覆盖，不等于平台不支持；标注待核实。
+- 支持 MCP prompts 的客户端可从 `vr-start` / `vr-implement` / `vr-debug` /
+  `vr-ship` / `vr-verify` 进入；prompts 只编排工作流，不执行官方工具。
 
 ### 3.3 跨平台检索
 
@@ -118,8 +135,8 @@ ParityXR 由**薄 MCP 网关**与**本地知识底座**组成；网关不是数�
 > 的环境；Windows 优先使用 4.1.1 的直连 stdio/HTTP 路径。
 
 ```bash
-# 1. 两个 stdio shim（可选，依赖 fold-stdio）
-fold-stdio --port 8091 -- npx -y metavr mcp server
+# 1. 两个 stdio shim（可选，依赖 fold-stdio；Windows 当前没有可用的 fold-stdio）
+fold-stdio --port 8091 -- npx -y metavr@latest mcp server
 fold-stdio --port 8092 -- pico-cli knowledge server
 
 # 2. 网关
@@ -175,7 +192,7 @@ shim 未起时 health=degraded，但知识工具可用。
 | -------- | ----------------------------------------------------- |
 | 配置变更 | 产出 `fold.config.json` diff + `fold --validate` 通过 |
 | 架构决策 | intake + ADR 产出，关键结论带官方来源 |
-| 网关接入 | `list_tools` 同时出现 `meta__*` 与 `pico__*`          |
+| 网关接入 | `list_tools` 出现 20 个 `vr__*` knowledge 工具（6 文档 + 7 VR + 7 官方工具层），且 `meta__*` / `pico__*` 可见 |
 | DSH 联通 | 会话中可见 `mcp__parityxr-gateway__*` 工具            |
 | 检索闭环 | 单平台与跨平台验证问题均通过，回答带来源              |
 | 代码提交 | diff + 测试证据，主 agent 验证后提交                  |
@@ -191,8 +208,8 @@ shim 未起时 health=degraded，但知识工具可用。
 | 症状             | 优先排查                                                           |
 | ---------------- | ------------------------------------------------------------------ |
 | fold 启动失败    | `fold --validate --config fold.config.json`                        |
-| 工具列表为空     | 先确认 knowledge HTTP 8093 是否在线；`vr__*` 不依赖 shim。`meta__*` / `pico__*` 才需要 `fold-stdio` 端口可连接 |
-| 单个上游工具缺失 | 对应 `fold-stdio` 进程是否存活；`metavr` / `pico-cli` 能否独立运行 |
+| 工具列表为空     | 先确认 knowledge HTTP 8093 是否在线；`vr__*`（6 文档 + 7 VR + 6 官方工具层）不依赖 shim。`meta__*` / `pico__*` 才需要 `fold-stdio` 端口可连接 |
+| 单个上游工具缺失 | 对应 `fold-stdio` 进程是否存活；`metavr` / `pico-cli` 能否独立运行。PICO 先 `pico-cli knowledge list` / `doctor`，Meta 先 `npx -y metavr@latest doctor` |
 | DSH 连不上       | `transport: streamable-http`、`url` 以 `/mcp` 结尾、DSH 已重启     |
 | PICO 版本错配    | `pico-cli knowledge use <版本>` 固定项目 SDK 版本                  |
 | fold 整体不可用  | 方案固有代价；起步阶段用 systemd / Docker restart 策略兜底         |

@@ -1,7 +1,10 @@
 # 本地 VR 知识库
 
-> 状态：v1.3，2026-12-20。PICO + OpenXR + Meta + Android + 155 个官方 GitHub
-> 仓库；支持标准 stdio MCP 与 Streamable HTTP，fold 为可选路径。
+> 状态：v1.6，2026-12-21。PICO + OpenXR + Meta + Android + 155 个官方 GitHub
+> 仓库；支持标准 stdio MCP 与 Streamable HTTP，fold 为可选路径。除 6 个文档工具
+> 外，还提供 7 个 VR 开发决策工具（`vr_plan`、`vr_capabilities`、`vr_compare`、
+> `vr_checklist`、`vr_troubleshoot`、`vr_compatibility`、`vr_migration`）和 6 个
+> 官方工具层工具（`vr_toolchain`、`vr_guide`、`vr_setup`、`vr_verify`、`vr_learn`、`vr_project_audit`）。
 >
 > **数据边界：** 本目录的 `corpus/`、`manifest*.jsonl`、`index.sqlite` 是本地
 > 构建产物，已被 `.gitignore` 排除，不随仓库、npm 包或 Docker 镜像分发。可分发
@@ -44,11 +47,13 @@ node scripts/verify-knowledge.mjs
 
 - knowledge 服务：http://127.0.0.1:8093/mcp（Streamable HTTP）
 - fold 网关：http://127.0.0.1:8080/mcp
+- 共 20 个工具：6 个文档工具 + 7 个 VR 开发决策工具 + 7 个官方工具层工具。
 - 直连 knowledge 服务时工具不带前缀；经 fold 网关时为 `vr__*`。
 - `serverInfo.name` 为 `parityxr`。
 - Android 文档以 `namespace=android` 入库，当前用全局 `docs_search` 检索；暂无独立
   `android_docs_search` 工具。
-- Meta/PICO 上游未起时 fold `/health` 为 degraded，但 `vr__*` 工具仍可用。
+- Meta/PICO 上游未起时 fold `/health` 为 degraded，但 20 个 `vr__*` knowledge 工具仍可用。
+- 可选 visionOS 语料：`node scripts/import-visionos.mjs --source <visionOS-Reference>`，然后构建 `knowledge/visionos-index.sqlite`；全文不随包分发。
 - `scripts/start-knowledge.mjs` 需要 `fold` 二进制（`bin/fold.exe` 或
   `--fold-bin`）；该二进制不入库。
 

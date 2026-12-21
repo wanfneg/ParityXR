@@ -120,7 +120,7 @@ async function main() {
     log("ParityXR knowledge gateway is up");
     log("  knowledge : " + knowledgeBase + "/mcp  pid " + knowledge.child.pid);
     log("  DSH endpoint: " + gatewayBase + "/mcp  pid " + gateway.child.pid);
-    log("  tools     : vr__docs_search / vr__meta_docs_search / vr__pico_docs_search / vr__openxr_docs_search / vr__docs_fetch / vr__docs_stats");
+    log("  tools     : 20 vr__* tools (6 docs + 7 VR decisions + 7 official tooling)");
     log("  verify    : node scripts/verify-knowledge.mjs");
     log("  logs      : " + path.relative(ROOT, logDir));
     log("Press Ctrl+C to stop.");

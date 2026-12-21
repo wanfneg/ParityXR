@@ -43,7 +43,7 @@ node knowledge/build-index.mjs --manifest <manifest.jsonl> --out <index.sqlite>
 
 ## 工具名
 
-server 暴露六个不带前缀的工具：
+server 暴露 20 个不带前缀的工具：
 
 ```text
 docs_search
@@ -52,12 +52,65 @@ pico_docs_search
 openxr_docs_search
 docs_fetch
 docs_stats
+vr_plan
+vr_capabilities
+vr_compare
+vr_checklist
+vr_troubleshoot
+vr_compatibility
+vr_migration
+vr_toolchain
+vr_guide
+vr_setup
+vr_verify
+vr_learn
+vr_project_audit
+vr_doctor
 ```
 
 客户端可能自行加前缀。例如使用 `serverInfo.name`（`parityxr`）的客户端可能显示
-`mcp__parityxr__docs_search`。经可选 `fold` 网关时，工具名为
-`vr__docs_search`、`vr__meta_docs_search`、`vr__pico_docs_search`、
-`vr__openxr_docs_search`、`vr__docs_fetch`、`vr__docs_stats`。
+`mcp__parityxr__docs_search`。经可选 `fold` 网关时，每个工具会再加 `vr__`
+命名空间前缀：文档工具为 `vr__docs_search` 到 `vr__docs_stats`，VR 开发工具为
+`vr__vr_plan` 到 `vr__vr_doctor`。
+
+## 官方 VR MCP 服务器
+
+ParityXR 默认不代理厂商工具。需要设备、Editor 或运行时能力时，把官方 server
+和 ParityXR 一起配置：
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "command": "npx",
+      "args": ["-y", "parityxr"]
+    },
+    "metavr": {
+      "command": "npx",
+      "args": ["-y", "metavr@latest", "mcp", "server"]
+    }
+  }
+}
+```
+
+- `metavr`：先运行 `npx -y metavr@latest init`，或直接使用上面的 stdio 配置。
+- PICO：先运行 `pico-cli setup`，再使用 `pico-cli knowledge server` 或已注册的
+  `pico-dev-knowledge`。
+- Unity：安装 `com.unity.ai.assistant`，在 Project Settings 启用 Unity MCP，
+  并批准连接。
+- Unreal：启用 Unreal MCP/All Toolsets，连接
+  `http://127.0.0.1:8000/mcp`。
+- WebXR/IWSDK：先 `iwsdk dev up`，再使用 `npx @iwsdk/cli mcp inspect` 和 IWSDK runtime server。
+- visionOS：使用 Xcode、visionOS Simulator 和 Instruments。ParityXR 不假设存在
+  Apple MCP server；可用 `scripts/import-visionos.mjs` 导入本地
+  `visionOS-Reference`，然后搜索 `visionos` 命名空间。
+
+可选 `fold` 网关不能直接拉起 stdio server，需要 `fold-stdio`；没有 sidecar 时
+应直接配置官方 server。
+
+客户端支持 MCP prompts 时，可用 `vr-start`、`vr-implement`、`vr-debug`、
+`vr-ship`、`vr-verify` 作为工作流入口；见
+[prompts.md](reference/prompts.md)。
 
 ## Claude Desktop
 
@@ -78,11 +131,47 @@ docs_stats
 }
 ```
 
-保存后完全退出并重启客户端。
+保存后完全退出并重启客户端。本地 JSON 配置只支持 stdio；远程 MCP connector
+必须是公网 HTTPS，不能直接填 loopback HTTP。
 
 ## Cursor
 
-项目级 `.cursor/mcp.json`：
+项目级 `.cursor/mcp.json`（或全局 `~/.cursor/mcp.json`）：
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+## VS Code
+
+当前工作区格式是 `.mcp.json` + `mcpServers`：
+
+```json
+{
+  "mcpServers": {
+    "parityxr": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+`~/.copilot/mcp-config.json` 是用户级等价位置。旧的 `.vscode/mcp.json` +
+`servers` 是已弃用的 Local-harness 格式，只在旧版编辑器需要时保留。
+
+## Claude Code
+
+项目 `.mcp.json`（需要交互式批准），或用户级 `~/.claude.json`：
 
 ```json
 {
@@ -95,21 +184,56 @@ docs_stats
 }
 ```
 
-## VS Code
+HTTP 条目必须带 `"type": "http"`；只有 `url` 没有 `type` 会被跳过。
+用 `claude mcp list` 或 `/mcp` 验证。
 
-项目级 `.vscode/mcp.json` 使用 `servers` 对象：
+## Codex CLI
+
+`~/.codex/config.toml`，或受信任项目的 `.codex/config.toml`：
+
+```toml
+[mcp_servers.parityxr]
+command = "node"
+args = ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
+```
+
+HTTP 使用 `url`；鉴权用 `bearer_token_env_var` 或 `http_headers`，不要用
+通用 `headers`。用 `codex mcp list` 或 `/mcp` 验证。
+
+## DSH
+
+在 `~/.dsh/profiles/<profile>/cordis.patch.yml` 中加入：
+
+```yaml
+- insert:
+    - id: mcp-parityxr
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: parityxr
+        transport: stdio
+        command: node
+        args: ['/absolute/path/to/ParityXR/knowledge/mcp-server.mjs']
+```
+
+重启 DSH，用 `dsh web --dump-config` 验证。
+
+## Android Studio
+
+Android Studio 的 MCP 客户端只支持 HTTP，不支持 stdio。先启动 ParityXR HTTP
+server，再在 Android Studio 配置目录的 `mcp.json` 中加入：
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "parityxr": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/absolute/path/to/ParityXR/knowledge/mcp-server.mjs"]
+      "httpUrl": "http://127.0.0.1:8093/mcp"
     }
   }
 }
 ```
+
+只有旧版 SSE 端点才用 `url`。通过 Settings > Tools > AI > MCP Servers >
+Add via JSON 添加；在聊天中输入 `/mcp` 查看工具。
 
 ## 任意 stdio 客户端
 
@@ -156,6 +280,7 @@ node knowledge/http-server.mjs --port 8093
 {
   "mcpServers": {
     "parityxr": {
+      "type": "http",
       "url": "http://127.0.0.1:8093/mcp",
       "headers": {
         "Authorization": "Bearer replace-with-a-secret"
@@ -218,7 +343,7 @@ fold --config fold.knowledge.json --port 8080
 
 仓库的 `fold.config.json` 还包含 8091/8092 上可选的 Meta、PICO 上游。这些 shim
 需要 `fold-stdio`、`metavr`、`pico-cli`，属于可选路径，当前 Windows 上不可用。
-上游不可用时，网关仍暴露六个 `vr__*` knowledge 工具。
+上游不可用时，网关仍暴露 20 个 `vr__*` knowledge 工具。
 
 ## npm 包
 

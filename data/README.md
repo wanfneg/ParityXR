@@ -1,4 +1,8 @@
-# OpenXR starter index
+# Bundled data
+
+The package bundles a one-document OpenXR starter index with provenance metadata,
+the project-authored VR development playbook, the official tooling catalog, and
+the detailed official-tool setup guides.
 
 `openxr-starter.sqlite` is the only documentation payload distributed with the
 npm package. It contains one document:
@@ -15,6 +19,23 @@ npm package. It contains one document:
 
 The full local corpus (Meta, PICO, OpenXR chapters, GitHub entries, Android) is
 not distributed. It is built locally and selected with `PARITYXR_INDEX`.
+
+## VR development playbook
+
+`vr-playbook.json` is the curated data behind the seven VR decision tools. It
+contains engine and platform profiles, capability considerations, stage
+checklists, troubleshooting patterns, compatibility notes, migration routes, and
+official source links. It contains project-authored guidance, not copied upstream
+documentation bodies, and is licensed with the project under Apache-2.0.
+
+`official-tooling.json` is the catalog behind `vr_toolchain`, `vr_guide`,
+`vr_setup`, `vr_verify`, `vr_learn`, and `vr_project_audit`. It records official
+CLI/MCP commands, tool names, tutorials, setup steps, and the fold/stdio
+limitation. `official-guides.json` contains the detailed
+install/connect/verify/usage guide returned by `vr_setup`;
+`official-workflows.json` contains the task-level implementation paths returned
+by `vr_guide`. They contain project-authored metadata and instructions, not
+upstream documentation bodies.
 
 ## Attribution
 

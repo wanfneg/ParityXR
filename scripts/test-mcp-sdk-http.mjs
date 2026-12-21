@@ -33,11 +33,14 @@ try {
   await client.connect(transport);
   console.log("PASS connect");
   const tools = await client.listTools();
-  assert(tools.tools.length === 6, "expected 6 tools, got " + tools.tools.length);
-  console.log("PASS listTools 6 tools");
+  assert(tools.tools.length === 20, "expected 20 tools, got " + tools.tools.length);
+  console.log("PASS listTools 20 tools");
   const stats = JSON.parse(textOf(await client.callTool({ name: "docs_stats", arguments: {} })));
   assert(stats.total >= 3635, "unexpected total " + stats.total);
   console.log("PASS docs_stats total=" + stats.total);
+  const plan = JSON.parse(textOf(await client.callTool({ name: "vr_plan", arguments: { project: "Build a VR app", targetPlatforms: ["pico"], teamSkills: ["unity"] } })));
+  assert(Array.isArray(plan.candidates) && plan.candidates.length >= 3, "vr_plan HTTP structure missing");
+  console.log("PASS vr_plan over SDK HTTP");
   await client.close();
   console.log("RESULT: PASS");
 } catch (error) {
